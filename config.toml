@@ -1,0 +1,84 @@
+# Social Automation settings. Secrets are NOT here: they live in .env and secrets/ (see .env.example).
+# Change the niche with ONE line: [content] niche.
+
+# Law 4: true until the owner connects real accounts and switches it off. In dry-run, "posts" go to
+# data/dryrun_posts.json and approvals given in dry-run never authorize a real post.
+dry_run = true
+# Approval 2: send the finished video for a final check before posting.
+final_check = true
+# Language of Telegram texts to the owner ("uz" or "en").
+owner_language = "uz"
+
+[content]
+niche = "surprising facts & mini-stories"
+style = "a warm, curious narrator; one surprising fact or true mini-story per video, told with a hook in the first sentence, a twist or payoff at the end"
+language = "English"
+audience = "curious adults 18-40 who like learning something new in under a minute"
+min_seconds = 30          # target narration length
+max_seconds = 45
+hard_max_seconds = 59     # never longer (YouTube Shorts + Instagram Reels)
+scenes = 6                # images per video
+
+[schedule]
+timezone = "Asia/Tashkent"
+slot_times = ["19:00"]    # one video per day
+# The bot proposes the next idea when the next free slot is this close and nothing is in the pipeline.
+propose_lead_hours = 30
+# An approved video needs at least this many minutes before its slot (else the next slot is used).
+min_lead_minutes = 30
+
+[claude]
+binary = "claude"
+config_dir = "~/.claude"  # account 1 (the default Claude Code login). Never ~/.claude-youtube.
+model = ""                # empty = the CLI default
+effort = "medium"
+timeout_seconds = 600
+min_interval_seconds = 5
+limit_backoff_minutes = 60
+
+[video]
+width = 1080
+height = 1920
+fps = 30
+x264_preset = "medium"
+image_provider = "pollinations"   # pollinations (free, no key) | placeholder (offline cards, tests only)
+pollinations_model = "flux"
+image_min_interval_seconds = 20
+image_retries = 6
+image_timeout_seconds = 180
+art_style = "cinematic photograph, rich colour, shallow depth of field"
+music_dir = "assets/music"
+music_volume_db = -18
+font = "assets/fonts/Montserrat-ExtraBold.ttf"
+headline_font = "assets/fonts/Anton-Regular.ttf"
+telegram_max_mb = 48
+
+[voice]
+# Law 14: the narration is always the owner's own recording sent to the Telegram bot (never TTS).
+whisper_model = "base"        # faster-whisper model (tiny | base | small); runs locally on the CPU
+whisper_compute = "int8"
+max_download_mb = 20          # Telegram Bot API download limit
+target_lufs = -14
+min_coverage = 0.75           # share of the script's words that must be heard, else the owner is asked
+reminder_hours = 3            # one reminder this long before the slot when no voice arrived
+
+[youtube]
+client_secret_file = "secrets/youtube_client_secret.json"
+token_file = "secrets/youtube_token.json"
+expected_channel_id = ""  # filled by `python -m socialauto youtube-auth`
+category_id = "27"        # Education
+
+[instagram]
+graph_version = "v27.0"
+token_file = "secrets/instagram.json"   # written by `python -m socialauto instagram-connect`
+share_to_feed = true
+container_timeout_minutes = 15
+
+[web]
+host = "127.0.0.1"
+port = 8090
+public_url = "http://localhost:8090"
+
+[analytics]
+refresh_minutes = 30           # account + video totals (cheap calls)
+reports_refresh_hours = 6      # YouTube Analytics day reports and Instagram insights
