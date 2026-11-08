@@ -304,6 +304,7 @@ class TelegramBot:
         self._stop = asyncio.Event()
         self._tasks: list[asyncio.Task] = []
         self._deliver_lock = asyncio.Lock()
+        self._loop: asyncio.AbstractEventLoop | None = None
 
     # --- lifecycle ------------------------------------------------------------------------------------------
     def build(self) -> Application:
@@ -326,12 +327,18 @@ class TelegramBot:
     def run(self) -> None:
         self.build().run_polling(allowed_updates=Update.ALL_TYPES, bootstrap_retries=-1)
 
+    def request_stop(self) -> None:
+        """Stop polling from another thread (the .env watcher); run() then returns."""
+        if self._loop is not None and self.application is not None:
+            self._loop.call_soon_threadsafe(self.application.stop_running)
+
     async def _post_init(self, application: Application) -> None:
         await application.bot.set_my_commands([
             BotCommand("new", "Yangi video g'oyasi"), BotCommand("queue", "Navbat"), BotCommand("status", "Holat"),
             BotCommand("stats", "Statistika"), BotCommand("lessons", "O'rganilgan xatolar"),
             BotCommand("usage", "Claude sarfi"), BotCommand("pause", "To'xtatish"), BotCommand("resume", "Davom ettirish"),
             BotCommand("help", "Yordam")])
+        self._loop = asyncio.get_running_loop()
         self._tasks = [asyncio.create_task(self._guarded())]
 
     async def _guarded(self) -> None:

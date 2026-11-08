@@ -13,6 +13,7 @@ import re
 import secrets
 import shutil
 import subprocess
+import sys
 import threading
 import time
 from contextlib import contextmanager
@@ -109,12 +110,12 @@ class FileServer:
 
 
 def cloudflared_binary(root: Path) -> str:
-    local = root / "bin" / "cloudflared"
+    local = root / "bin" / ("cloudflared.exe" if sys.platform.startswith("win") else "cloudflared")
     if local.exists():
         return str(local)
     found = shutil.which("cloudflared")
     if not found:
-        raise TunnelError("cloudflared is not installed: run scripts/install_cloudflared.sh")
+        raise TunnelError("cloudflared is not installed: run the installer again (install.sh / install.ps1)")
     return found
 
 

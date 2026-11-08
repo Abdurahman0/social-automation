@@ -1,9 +1,0 @@
-Reel: Jo'mrak suvi: 63% dan 83% ga (2026-11-08)
-
- .gitattributes                                     |   1 +
- ...2026-11-08-jomrakdan-suv-2017-yilda-63-endi.mp4 | Bin 0 -> 63481086 bytes
- ...1-08-jomrakdan-suv-2017-yilda-63-endi_cover.png | Bin 0 -> 51872 bytes
- .../SOURCES.md                                     |  12 ++++
- .../research.md                                    |  63 +++++++++++++++++++++
- .../script.md                                      |  36 ++++++++++++
- 6 files changed, 112 insertions(+)

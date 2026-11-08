@@ -1,6 +1,6 @@
 # Task 01: build the Social Automation project from zero
 
-Read `CLAUDE.md` first. Its laws apply to everything here. Work in `~/Desktop/social-automation` (empty repo:
+Read `CLAUDE.md` first. Its laws apply to everything here. Work in the project folder `social-automation` (empty repo:
 `git init` it). Finish everything below fully and autonomously. The owner only reviews and approves.
 
 ## Reference
@@ -52,7 +52,7 @@ restart recovery, duplicate-upload guard, YouTube OAuth + upload + status check,
    `/stats` (short summary + dashboard link), `/lessons`, `/usage`.
 
 ## Defaults decided for the owner (change only if the owner says)
-- Folder/package: `~/Desktop/social-automation`, Python package `socialauto`, own venv, SQLite DB.
+- Folder/package: `social-automation`, Python package `socialauto`, own venv, SQLite DB.
 - **Niche:** configurable in `config.toml` (`[content] niche`, style, language, length). Default niche until the
   owner picks: "surprising facts & mini-stories" in English, 30-45 s, one video per day at 19:00 Tashkent.
   Write the niche/style prompts so changing the niche is one config line.
@@ -73,7 +73,7 @@ Prepare everything else so each step is just "paste this / click this".
   partial failure retry, scheduling, quality gate, analytics fetch + snapshot math, dashboard API, auth/expired
   handling. All pass.
 - A real end-to-end dry-run demo: idea → transcript approval message → real rendered video + both thumbnails →
-  final approval → dry-run posts to both. Save proof to `~/Desktop/social-automation/proof/`
+  final approval → dry-run posts to both. Save proof to `proof/`
   (`demo.mp4`, `thumb_youtube.jpg`, `cover_instagram.jpg`, Telegram message screenshots or text,
   dashboard screenshots on phone + desktop width, `REPORT.md`).
 - Dashboard checked visually on phone and desktop widths (Playwright, workers=1, memory-capped). No layout bugs.

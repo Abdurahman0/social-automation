@@ -17,7 +17,8 @@ token*.json
 *.db-shm
 /bin
 
-# Generated media (proof/ is committed on purpose)
+# Generated media and local proof (proof/ stays on this computer, never on GitHub)
+/proof/
 /work/
 *.wav
 

@@ -37,8 +37,8 @@ things, but it should run on each user's local computer." Owner's answers to the
 - `.env.example` stays as the documented manual alternative (README mentions it).
 
 ## 2. Runs on Linux, Windows and macOS
-- Remove every hard-coded owner path (`/home/abdurahmon`, `~/Desktop/...`); use paths relative to the project or
-  `platformdirs` user data dirs. `grep -rn "abdurahmon" .` must return nothing in tracked files.
+- Remove every hard-coded owner path (the owner's home folder, `~/Desktop/...`); use paths relative to the project or
+  `platformdirs` user data dirs. A search for the owner's user name must return nothing in tracked files.
 - Background running: Linux keeps systemd user services; macOS gets a `launchd` agent; Windows gets a Task
   Scheduler task (run at logon). All created by the installer, all removable by an uninstall command
   (`./install.sh --uninstall`, `install.ps1 -Uninstall`).

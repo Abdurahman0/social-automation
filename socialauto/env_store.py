@@ -71,7 +71,7 @@ def protect(path: Path) -> None:
     if sys.platform.startswith("win"):
         user = os.environ.get("USERNAME", "")
         if user:
-            subprocess.run(["icacls", str(path), "/inheritance:r", "/grant:r", f"{user}:(R,W)"],
+            subprocess.run(["icacls", str(path), "/inheritance:r", "/grant:r", f"{user}:F"],
                            capture_output=True, check=False)
         return
     try:

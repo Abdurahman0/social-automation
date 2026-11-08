@@ -18,6 +18,7 @@ import json
 import logging
 import os
 import re
+import shutil
 import subprocess
 import threading
 import time
@@ -95,8 +96,12 @@ class ClaudeClient:
         self._lock = threading.Lock()
         self._last_call = 0.0
 
+    def exe(self) -> str:
+        """The CLI's full path (on Windows `claude` is a claude.cmd / claude.exe that subprocess cannot find alone)."""
+        return shutil.which(self.cfg.binary) or self.cfg.binary
+
     def _base_command(self) -> list[str]:
-        cmd = [self.cfg.binary, "--safe-mode"]
+        cmd = [self.exe(), "--safe-mode"]
         if self.cfg.effort:
             cmd += ["--effort", self.cfg.effort]
         if self.cfg.model:
@@ -106,7 +111,7 @@ class ClaudeClient:
     def auth_status(self) -> dict[str, Any]:
         """`claude auth status --json` (contains no credentials)."""
         try:
-            result = subprocess.run([self.cfg.binary, "auth", "status", "--json"], env=child_env(self.cfg.config_dir),
+            result = subprocess.run([self.exe(), "auth", "status", "--json"], env=child_env(self.cfg.config_dir),
                                     capture_output=True, text=True, timeout=60, check=False)
         except OSError as exc:
             return {"loggedIn": False, "error": str(exc)}

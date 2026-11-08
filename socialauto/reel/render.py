@@ -11,6 +11,7 @@ import json
 import logging
 import shutil
 import subprocess
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -93,7 +94,8 @@ class ReelRenderer:
         self.concurrency = concurrency
 
     def remotion_bin(self) -> Path:
-        b = self.root / "remotion" / "node_modules" / ".bin" / "remotion"
+        name = "remotion.cmd" if sys.platform.startswith("win") else "remotion"   # npm makes a .cmd shim on Windows
+        b = self.root / "remotion" / "node_modules" / ".bin" / name
         if not b.exists():
             raise ReelRenderError("Remotion is not installed: run `npm install` in remotion/")
         return b

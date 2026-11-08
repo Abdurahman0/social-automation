@@ -7,6 +7,7 @@
     instagram-connect   connect Instagram statistics (read-only; paste a token from Graph API Explorer, once)
     refresh-analytics   fetch statistics now
     new [topic]         queue a new idea (same as /new in Telegram)
+    download-model      download + verify the Uzbek speech model into models/ (the installers run this)
 """
 
 from __future__ import annotations
@@ -23,16 +24,41 @@ from .logging_setup import setup_logging
 log = logging.getLogger("socialauto")
 
 
-def cmd_run(settings) -> None:
+def cmd_run(settings, config_path=None) -> int:
+    import threading
+
+    from . import runner
     from .analytics.collector import make_collector
     from .app import build_app
     from .telegram_bot import TelegramBot
-    if not settings.telegram_token or not settings.allowed_user_ids:
-        sys.exit("TELEGRAM_BOT_TOKEN and TELEGRAM_ALLOWED_USER_IDS must be set in .env (see docs/OWNER_TODO.md).")
+    env_path = settings.root / ".env"
+    if not runner.ready(settings):            # first start: wait for the Setup page instead of exiting
+        settings = runner.wait_for_token(lambda: load_settings(config_path))
+    watcher_start = runner.env_fingerprint(env_path)
     app = build_app(settings)
     collector = make_collector(settings, app.db, app.kv, app.clock)
+    bot = TelegramBot(app, collector)
+    watcher = runner.EnvWatcher(env_path, bot.request_stop)
+    watcher.start_print = watcher_start
+    watcher.start()
+    stop_claude = threading.Event()
+
+    def claude_checks() -> None:              # one alert if Claude is missing / logged out; re-checked every 30 min
+        while True:
+            try:
+                runner.claude_alert(app)
+            except Exception:                 # noqa: BLE001
+                log.exception("Claude status check failed")
+            if stop_claude.wait(1800):
+                return
+    threading.Thread(target=claude_checks, name="claude-check", daemon=True).start()
     log.info("Starting the bot (dry_run=%s; the bot never posts — Buffer drafts only)", settings.dry_run)
-    TelegramBot(app, collector).run()
+    try:
+        bot.run()
+    finally:
+        stop_claude.set()
+        watcher.stop.set()
+    return runner.RESTART_CODE if watcher.changed else 0
 
 
 def cmd_web(settings) -> None:
@@ -74,7 +100,7 @@ def cmd_check(settings) -> int:
         cloudflared_binary(settings.root)
         line(True, "cloudflared installed (temporary public links for Buffer drafts)")
     except TunnelError:
-        line(False, "cloudflared missing: scripts/install_cloudflared.sh")
+        line(False, "cloudflared missing (optional): run the installer again")
     return 0 if ok else 1
 
 
@@ -108,15 +134,19 @@ def cmd_instagram_connect(settings) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m socialauto")
     sub = parser.add_subparsers(dest="cmd", required=True)
-    for name in ("run", "web", "check", "youtube-auth", "instagram-connect", "refresh-analytics"):
+    for name in ("run", "web", "check", "youtube-auth", "instagram-connect", "refresh-analytics", "download-model"):
         sub.add_parser(name)
     p_new = sub.add_parser("new")
     p_new.add_argument("topic", nargs="*")
     args = parser.parse_args(argv)
+    if args.cmd == "download-model":                # before settings: works on a brand-new install
+        from .model_download import download
+        s = load_settings()
+        return download(s.resolve(s.reel.stt_model))
     settings = load_settings()
     setup_logging(settings.logs_dir, filename="web.log" if args.cmd == "web" else "socialauto.log")
     if args.cmd == "run":
-        cmd_run(settings)
+        return cmd_run(settings)
     elif args.cmd == "web":
         cmd_web(settings)
     elif args.cmd == "check":

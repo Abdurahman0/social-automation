@@ -82,7 +82,7 @@ def publish_git(repo: Path, reels_dir: Path, base: str, files: dict[str, Path], 
         rel_paths.append(rel)
         if target.stat().st_size > LFS_BYTES:
             if not lfs_available(repo):
-                raise RuntimeError("a file is over 50 MB and Git LFS is not installed (scripts/install_git_lfs.sh)")
+                raise RuntimeError("a file is over 50 MB and Git LFS is not installed (Linux: scripts/install_git_lfs.sh, macOS: brew install git-lfs, Windows: winget install GitHub.GitLFS)")
             git(repo, "lfs", "track", rel)
             lfs.append(rel)
     if lfs:
