@@ -15,22 +15,22 @@ token*.json
 *.db-journal
 *.db-wal
 *.db-shm
-/bin/
+/bin
 
 # Generated media (proof/ is committed on purpose)
 /work/
 *.wav
 
 # Models (large binaries, copied from the owner's machine)
-/models/
+/models
 *.onnx
 /assets/music/*
 !/assets/music/README.md
 
 # Python / tools
-.venv/
+.venv
 __pycache__/
 *.py[cod]
 .pytest_cache/
-node_modules/
+node_modules
 !tests/fixtures/sample_voice_*.wav
