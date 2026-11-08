@@ -407,9 +407,12 @@ class ReelWorkflow(Workflow):
         token = self.store.open_approval(video["id"], "video", render_id, self.settings.dry_run)
         self.outbox.add("video_approval", video_id=video["id"], approval=token)
 
+    def voice_limit(self) -> float:
+        return script_mod.MAX_SECONDS + 1.0
+
     def _voice_words(self, voice: dict):
         path, words, duration = Path(voice["clean_path"]), voice_mod.words_from_json(voice["words"]), voice["duration"]
-        limit = script_mod.MAX_SECONDS + 1
+        limit = self.voice_limit()
         if duration > limit:
             factor = duration / (limit - 0.2)
             fast = path.with_name("voice_fit.wav")

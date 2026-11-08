@@ -215,6 +215,21 @@ def shoot(base: str, out_dir: Path, report: dict, tag: str, scheme: str = "dark"
                         btn.first.click()
                         page.wait_for_timeout(200)
                         page.screenshot(path=str(out_dir / f"repo-files_{device}{sfx}.png"), full_page=True)
+            if tag == "real":                    # the reel detail page (research, script, frames, checklist, sources)
+                page.goto(base + "/#/pipeline")
+                page.wait_for_selector(".shell")
+                page.wait_for_timeout(500)
+                cards = page.locator(".reel-card")
+                if cards.count():
+                    cards.first.click()
+                    page.wait_for_selector(".stepper")
+                    page.wait_for_timeout(1200)
+                    r = page.evaluate(CHECK_JS)
+                    r["console_errors"] = list(errors)
+                    r["ok"] = (r["docWidth"] <= r["viewport"] and not r["offenders"] and not r["overlaps"]
+                               and not r["console_errors"] and not r["lowContrast"])
+                    report[f"{tag}/{scheme}/reel/{device}"] = r
+                    page.screenshot(path=str(out_dir / f"reel_{device}{sfx}.png"), full_page=True)
             if tag == "layout-test" and scheme == "dark":
                 # interactions: open the handmade date picker, the custom select, a video detail page, chart hover
                 page.goto(base + "/#/")
@@ -252,7 +267,9 @@ def shoot(base: str, out_dir: Path, report: dict, tag: str, scheme: str = "dark"
 def main() -> int:
     report: dict = {}
     # 1. the real demo project state
-    demo = ROOT / "work" / "demo"
+    demo = ROOT / "work" / "demo_reel"
+    if not demo.exists():
+        demo = ROOT / "work" / "demo"
     settings = load_settings(demo / "config.toml", ROOT / ".env", root=demo)
     settings = replace(settings, dashboard_password=PASSWORD)
     base = start_server(settings)

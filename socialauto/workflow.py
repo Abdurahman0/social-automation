@@ -247,7 +247,7 @@ class Workflow:
             return Result(False, "Bu ovoz uchun qaror endi kerak emas (yangiroq ovoz bor).")
         if action == "continue":
             voice = self.store.voice(voice_id)
-            limit = self.settings.content.hard_max_seconds - 1.0
+            limit = self.voice_limit()
             if voice["duration"] and voice["duration"] > limit * 1.15:
                 self.store.set_status(video_id, VOICE_WAITING)
                 return Result(False, f"Yozuv {voice['duration']:.0f} soniya — {self.settings.content.hard_max_seconds} "
@@ -257,6 +257,10 @@ class Workflow:
         self.store.update_voice(voice_id, status="superseded")
         self.store.set_status(video_id, VOICE_WAITING)
         return Result(True, "🎙 Yaxshi, yangi ovozni kutaman. Matnni oxirigacha o'qib yuboring.")
+
+    def voice_limit(self) -> float:
+        """The longest voice that still fits a video (a take up to 15 % longer is sped up slightly)."""
+        return self.settings.content.hard_max_seconds - 1.0
 
     def job_plan_from_voice(self, p: dict) -> None:
         video = self.store.video(p["video_id"])

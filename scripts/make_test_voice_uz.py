@@ -47,9 +47,9 @@ def synth(text: str, rate: int = 150) -> tuple[np.ndarray, int]:
     return (np.concatenate(chunks) if chunks else np.zeros(1, dtype=np.int16)), sr
 
 
-def main(name: str, text: str) -> Path:
+def main(name: str, text: str, rate: int = 185) -> Path:
     text = re.sub(r"[ʻʼ‘’`]", "'", text)
-    samples, sr = synth(text)
+    samples, sr = synth(text, rate)
     pad = np.zeros(int(sr * 0.6), dtype=np.int16)
     rng = np.random.default_rng(3)
     audio = np.concatenate([pad, samples, pad]).astype(np.float32) / 32768.0
@@ -66,4 +66,4 @@ def main(name: str, text: str) -> Path:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], *(int(x) for x in sys.argv[3:4]))

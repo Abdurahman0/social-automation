@@ -143,10 +143,13 @@ def main() -> int:
     voice = app.store.voice(video["voice_id"])
     step(f"   voice {voice['duration']:.1f}s, coverage {voice['coverage']:.0%}; status {video['status']}")
     if video["status"] == "voice_check":                     # the robotic test voice: the owner says "continue"
+        asyncio.run(tg.deliver_outbox())
         token = app.store.pending_approval(vid, "voice_check")["id"]
         rec.owner("▶️ Shu holicha davom et", "button")
         ok, msg = asyncio.run(tg.handle_button(1, f"c:k:{token}"))
         rec.reply(msg)
+        if not ok:
+            raise SystemExit(f"voice check refused: {msg}")
         common.run_jobs(app)
         video = app.store.video(vid)
     asyncio.run(tg.deliver_outbox())
