@@ -1,4 +1,4 @@
-"""Temporary public links for Instagram (its API fetches the video from a public URL).
+"""Temporary public links for Buffer drafts (Buffer fetches the draft's video / the story's cover from a public URL).
 
 A tiny local HTTP server serves ONLY the files registered for one post, each under a random unguessable path, and a
 free Cloudflare quick tunnel (`cloudflared tunnel --url http://127.0.0.1:<port>`, no account, random
@@ -159,3 +159,9 @@ def public_files(files: list[Path], binary: str, start_timeout: float = 60.0) ->
             except subprocess.TimeoutExpired:
                 proc.kill()
         server.stop()
+
+
+def make_public_files(root: Path):
+    def factory(files: list[Path]):
+        return public_files(files, cloudflared_binary(root))
+    return factory

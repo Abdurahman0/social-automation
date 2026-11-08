@@ -2,12 +2,14 @@
 access). Used for:
 - research: post metrics (views, shares, comments, averageTimeWatched…; personal keys only, refreshed ~daily);
 - caption style: the owner's previous sent posts;
-- DRAFTS for Instagram (reel), YouTube and LinkedIn: `createPost(saveToDraft: true)` — never scheduled or published;
-  the owner approves and schedules them in Buffer;
+- DRAFTS for Instagram (reel), YouTube and LinkedIn: `createPost(saveToDraft: true)` — owner law 15: the bot NEVER
+  schedules or publishes. `saveToDraft: true` is hard-coded below; no argument can turn it off, no due time is ever
+  sent, and no other create/share mutation exists in this module. The owner approves and schedules in Buffer;
 - live detection: Post.status == sent, sentAt, externalLink;
 - the story step: an Instagram story draft (cover image) with the reel link in the reminder sticker field
   (Buffer has no link-sticker field; Instagram's API cannot publish link stickers at all), plus a Telegram message;
-- renaming: `editPost` updates a draft's text / YouTube title when the publish date changes.
+- renaming: `editPost` updates a DRAFT's text / YouTube title when the publish date changes (refused for any post that
+  is no longer a draft).
 Errors: HTTP is always 200; fixable problems come back as typed MutationError members, system ones in `errors`.
 """
 
@@ -21,7 +23,7 @@ from typing import Any, Callable, Protocol
 
 import requests
 
-from ..publishing.dryrun import DryRunLog
+from ..platforms.dryrun import DryRunLog
 
 log = logging.getLogger(__name__)
 
@@ -71,10 +73,26 @@ class BufferClient(Protocol):
 
     def channels(self) -> list[dict]: ...
     def create_draft(self, channel: dict, text: str, video_url: str | None, image_url: str | None,
-                     metadata: dict) -> str: ...
+                     metadata: dict, reminder: bool = False) -> str: ...
     def edit_post(self, post_id: str, text: str | None = None, metadata: dict | None = None) -> None: ...
     def post(self, post_id: str) -> dict: ...
     def sent_posts(self, limit: int = 30) -> list[dict]: ...
+
+
+def draft_input(channel_id: str, text: str, video_url: str | None, image_url: str | None, metadata: dict,
+                reminder: bool = False) -> dict:
+    """The one and only createPost input this project ever sends: always `saveToDraft: true`, never a due time."""
+    assets = []
+    if video_url:
+        assets.append({"video": {"url": video_url, "metadata": {"thumbnailOffset": 0}}})
+    if image_url:
+        assets.append({"image": {"url": image_url}})
+    inp = {"channelId": channel_id, "text": text, "schedulingType": "notification" if reminder else "automatic",
+           "mode": "addToQueue", "assets": assets}
+    if metadata:
+        inp["metadata"] = metadata
+    inp["saveToDraft"] = True                       # set last, so nothing above can ever override it
+    return inp
 
 
 class GraphBuffer:
@@ -119,22 +137,19 @@ class GraphBuffer:
         return [c for c in self.gql(Q_CHANNELS, {"org": self.org()})["channels"] if not c.get("isDisconnected")]
 
     def create_draft(self, channel: dict, text: str, video_url: str | None, image_url: str | None,
-                     metadata: dict) -> str:
-        assets = []
-        if video_url:
-            assets.append({"video": {"url": video_url, "metadata": {"thumbnailOffset": 0}}})
-        if image_url:
-            assets.append({"image": {"url": image_url}})
-        inp = {"channelId": channel["id"], "text": text, "schedulingType": metadata.pop("_scheduling", "automatic"),
-               "mode": "addToQueue", "saveToDraft": True, "assets": assets}
-        if metadata:
-            inp["metadata"] = metadata
+                     metadata: dict, reminder: bool = False) -> str:
+        """A DRAFT post. `reminder`: Instagram story drafts use Buffer's reminder publishing (the owner posts it)."""
+        inp = draft_input(channel["id"], text, video_url, image_url, metadata, reminder)
         res = self.gql(M_CREATE, {"input": inp})["createPost"]
         if "post" not in res:
             raise BufferError(res.get("message", "createPost failed"))
         return res["post"]["id"]
 
     def edit_post(self, post_id: str, text: str | None = None, metadata: dict | None = None) -> None:
+        """Edit a DRAFT only (text / metadata). Never touches scheduling."""
+        state = self.post(post_id)
+        if state.get("status") != "draft":
+            raise BufferError("only drafts are edited by the bot; this post is no longer a draft")
         inp: dict[str, Any] = {"id": post_id}
         if text is not None:
             inp["text"] = text
@@ -181,14 +196,15 @@ class DryRunBuffer:
                 {"id": "dry-li", "name": "LinkedIn", "service": "linkedin"}]
 
     def create_draft(self, channel: dict, text: str, video_url: str | None, image_url: str | None,
-                     metadata: dict) -> str:
+                     metadata: dict, reminder: bool = False) -> str:
         pid = "dryrun-buffer-" + secrets.token_hex(4)
-        meta = {k: v for k, v in metadata.items() if not k.startswith("_")}
-        self.log.append({"platform": f"buffer:{channel['service']}", "remote_id": pid, "kind": "draft",
-                         "text": text, "video": video_url, "image": image_url, "metadata": meta})
+        inp = draft_input(channel["id"], text, video_url, image_url, metadata, reminder)
+        self.log.append({"platform": f"buffer:{channel['service']}", "remote_id": pid, "kind": "draft", "input": inp})
         return pid
 
     def edit_post(self, post_id: str, text: str | None = None, metadata: dict | None = None) -> None:
+        if post_id in self.live:
+            raise BufferError("only drafts are edited by the bot; this post is no longer a draft")
         self.log.append({"platform": "buffer", "remote_id": post_id, "kind": "edit", "text": text,
                          "metadata": metadata or {}})
 
@@ -211,8 +227,7 @@ def youtube_meta(title: str) -> dict:
 
 
 def story_meta(link: str, text: str) -> dict:
-    return {"_scheduling": "notification",
-            "instagram": {"type": "story", "shouldShareToFeed": False, "stickerFields": {"text": text[:100], "other": link}}}
+    return {"instagram": {"type": "story", "shouldShareToFeed": False, "stickerFields": {"text": text[:100], "other": link}}}
 
 
 def metric_summary(posts: list[dict]) -> dict:

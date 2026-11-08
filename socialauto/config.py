@@ -13,14 +13,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 @dataclass(frozen=True)
 class ContentConfig:
-    niche: str = "surprising facts & mini-stories"
-    style: str = "a warm, curious narrator"
-    language: str = "English"
-    audience: str = "curious adults"
-    min_seconds: int = 30
-    max_seconds: int = 45
-    hard_max_seconds: int = 59
-    scenes: int = 6
+    niche: str = "water and wastewater in Uzbekistan and the world"
+    audience: str = "people in Uzbekistan who care about water, utilities and the environment"
 
 
 @dataclass(frozen=True)
@@ -44,20 +38,7 @@ class ClaudeConfig:
 
 @dataclass(frozen=True)
 class VideoConfig:
-    width: int = 1080
-    height: int = 1920
-    fps: int = 30
-    x264_preset: str = "medium"
-    image_provider: str = "pollinations"
-    pollinations_model: str = "flux"
-    image_min_interval_seconds: int = 20
-    image_retries: int = 6
-    image_timeout_seconds: int = 180
-    art_style: str = ""
     music_dir: str = "assets/music"
-    music_volume_db: float = -18
-    font: str = "assets/fonts/Montserrat-ExtraBold.ttf"
-    headline_font: str = "assets/fonts/Anton-Regular.ttf"
     telegram_max_mb: int = 48
 
 
@@ -85,7 +66,6 @@ class ReelConfig:
     broll_providers: tuple[str, ...] = ("pexels", "pixabay", "commons")
     remotion_concurrency: int = 1
     music_volume_db: float = -20
-    publish_direct: bool = False               # fallback: direct YouTube/Instagram posting (off by default)
     live_check_minutes: int = 15
 
 
@@ -94,15 +74,12 @@ class YouTubeConfig:
     client_secret_file: str = "secrets/youtube_client_secret.json"
     token_file: str = "secrets/youtube_token.json"
     expected_channel_id: str = ""
-    category_id: str = "27"
 
 
 @dataclass(frozen=True)
 class InstagramConfig:
     graph_version: str = "v27.0"
     token_file: str = "secrets/instagram.json"
-    share_to_feed: bool = True
-    container_timeout_minutes: int = 15
 
 
 @dataclass(frozen=True)
@@ -122,7 +99,6 @@ class AnalyticsConfig:
 class Settings:
     root: Path = ROOT
     dry_run: bool = True
-    final_check: bool = True
     owner_language: str = "uz"
     content: ContentConfig = field(default_factory=ContentConfig)
     schedule: ScheduleConfig = field(default_factory=ScheduleConfig)
@@ -130,7 +106,6 @@ class Settings:
     video: VideoConfig = field(default_factory=VideoConfig)
     voice: VoiceConfig = field(default_factory=VoiceConfig)
     reel: ReelConfig = field(default_factory=ReelConfig)
-    flow: str = "owner_reel"                   # owner_reel (Task 04) | facts (the earlier English facts flow)
     youtube: YouTubeConfig = field(default_factory=YouTubeConfig)
     instagram: InstagramConfig = field(default_factory=InstagramConfig)
     web: WebConfig = field(default_factory=WebConfig)
@@ -220,7 +195,6 @@ def load_settings(config_path: Path | None = None, env_path: Path | None = None,
     return Settings(
         root=root,
         dry_run=bool(raw.get("dry_run", True)),
-        final_check=bool(raw.get("final_check", True)),
         owner_language=str(raw.get("owner_language", "uz")),
         content=_build(ContentConfig, raw.get("content")),
         schedule=_build(ScheduleConfig, raw.get("schedule")),
@@ -228,7 +202,6 @@ def load_settings(config_path: Path | None = None, env_path: Path | None = None,
         video=_build(VideoConfig, raw.get("video")),
         voice=_build(VoiceConfig, raw.get("voice")),
         reel=_build(ReelConfig, raw.get("reel")),
-        flow=str(raw.get("flow", "owner_reel")),
         youtube=_build(YouTubeConfig, raw.get("youtube")),
         instagram=_build(InstagramConfig, raw.get("instagram")),
         web=_build(WebConfig, raw.get("web")),

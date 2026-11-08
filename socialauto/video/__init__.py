@@ -1,1 +1,1 @@
-"""Video making: images, captions from the owner's words, music, FFmpeg render, thumbnails, quality gate."""
+"""Video helpers for the reel render: ffmpeg/ffprobe, the music bed, and quality measurements."""

@@ -14,7 +14,7 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 from ..video import audio, ffmpeg, quality
 from ..voice import Word
@@ -58,7 +58,7 @@ def normalize_clip(src: Path, dst: Path, kind: str, seconds: float) -> tuple[Pat
         return dst, _probe_seconds(dst)
     with Image.open(src) as im:
         im = im.convert("RGB")
-        im.thumbnail((1600, 1600))
+        im = ImageOps.contain(im, (1600, 1600))
         im.save(dst, "JPEG", quality=90)
     return dst, None
 
@@ -174,7 +174,7 @@ class ReelRenderer:
         loud = ffmpeg.loudness(video)
         g.add("Ovoz balandligi −14 LUFS", abs(loud["lufs"] + 14) <= 2.5, f"{loud['lufs']:.1f} LUFS")
         g.add("Cho'qqi (true peak)", loud["true_peak"] <= -0.8, f"{loud['true_peak']:.1f} dBTP")
-        lag = quality.sync_lag(quality._decode_mono(voice_track), quality._decode_mono(video))
+        lag = quality.sync_lag(quality.decode_mono(voice_track), quality.decode_mono(video))
         g.add("Subtitr va ovoz sinxroni", abs(lag) <= quality.MAX_SYNC_LAG, f"{lag * 1000:+.0f} ms")
         black = ffmpeg.black_segments(video)
         g.add("Qora kadrlar yo'q", not black, "yo'q" if not black else ", ".join(f"{s:.1f}–{e:.1f}s" for s, e in black[:3]))

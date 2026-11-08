@@ -1,4 +1,4 @@
-"""Pipeline records: videos, script versions, voices, renders, approvals (versioned buttons) and posts."""
+"""Pipeline records: videos, script versions, voices, renders and approvals (versioned buttons)."""
 
 from __future__ import annotations
 
@@ -17,10 +17,8 @@ VOICE_WAITING = "voice_waiting"       # "Ovoz kutilmoqda": the owner records the
 VOICE_PROCESSING = "voice_processing"
 VOICE_CHECK = "voice_check"           # the recording differs a lot from the script: the owner decides
 RENDERING = "rendering"
-VIDEO_PENDING = "video_pending"       # Approval 2 sent
-SCHEDULED = "scheduled"               # approved; posts wait for their slot / are being made
-POSTED = "posted"                     # on both platforms
-PARTIAL = "partial"                   # one platform failed after all retries
+VIDEO_PENDING = "video_pending"       # the owner watches the reel
+DONE = "done"                         # the owner scheduled it in Buffer and published the story
 REJECTED = "rejected"
 FAILED = "failed"
 # Task 04 (the owner's reel flow)
@@ -32,25 +30,20 @@ BUFFER_PENDING = "buffer_pending"     # Siz: approve and schedule in Buffer (bot
 STORY_PENDING = "story_pending"       # Siz: publish the story
 
 ACTIVE = (RESEARCHING, TOPIC_PENDING, DRAFTING, SCRIPT_PENDING, REVISING, VOICE_WAITING, VOICE_PROCESSING, VOICE_CHECK,
-          RENDERING, VIDEO_PENDING, SCHEDULED, COVER_WAITING, PUBLISHING, BUFFER_PENDING, STORY_PENDING)
+          RENDERING, VIDEO_PENDING, COVER_WAITING, PUBLISHING, BUFFER_PENDING, STORY_PENDING)
 WAITS_FOR_VOICE = (VOICE_WAITING, VOICE_CHECK)
 ACCEPTS_NEW_VOICE = (VOICE_WAITING, VOICE_CHECK, VOICE_PROCESSING, RENDERING, VIDEO_PENDING)   # newest voice wins
-TERMINAL = (POSTED, PARTIAL, REJECTED, FAILED)
+TERMINAL = (DONE, REJECTED, FAILED)
 
 STATUS_UZ = {
     DRAFTING: "Ssenariy yozilmoqda", SCRIPT_PENDING: "Ssenariy tasdig'i kutilmoqda", REVISING: "Qayta yozilmoqda",
     VOICE_WAITING: "Ovoz kutilmoqda", VOICE_PROCESSING: "Ovoz ishlanmoqda", VOICE_CHECK: "Ovoz bo'yicha qaror kutilmoqda",
-    RENDERING: "Video tayyorlanmoqda", VIDEO_PENDING: "Video tasdig'i kutilmoqda", SCHEDULED: "Rejalashtirilgan",
-    POSTED: "Joylandi", PARTIAL: "Qisman joylandi", REJECTED: "Rad etildi", FAILED: "To'xtab qoldi",
+    RENDERING: "Video tayyorlanmoqda", VIDEO_PENDING: "Videoni ko'rib chiqish kutilmoqda",
+    DONE: "Tugadi", REJECTED: "Rad etildi", FAILED: "To'xtab qoldi",
     RESEARCHING: "Tadqiqot qilinmoqda", TOPIC_PENDING: "Mavzu tanlash kutilmoqda", COVER_WAITING: "Muqova kutilmoqda",
-    PUBLISHING: "GitHub va Buffer'ga tayyorlanmoqda", BUFFER_PENDING: "Buffer'da tasdiq kutilmoqda",
-    STORY_PENDING: "Story joylash kutilmoqda",
+    PUBLISHING: "Buffer qoralamalari tayyorlanmoqda", BUFFER_PENDING: "Buffer'da qoralama tayyor — rejalashtirish sizda",
+    STORY_PENDING: "Story qoralamasi tayyor — joylash sizda",
 }
-
-# --- post statuses ------------------------------------------------------------------------------------------------
-P_QUEUED, P_UPLOADING, P_PROCESSING, P_SCHEDULED, P_PUBLISHED, P_FAILED, P_CANCELLED = (
-    "queued", "uploading", "processing", "scheduled", "published", "failed", "cancelled")
-PLATFORMS = ("youtube", "instagram")
 
 
 class ApprovalError(Exception):
@@ -201,7 +194,7 @@ class Store:
     def pending_approvals(self) -> list[dict[str, Any]]:
         return [dict(r) for r in self.db.query("SELECT * FROM approvals WHERE status='pending' ORDER BY created_at")]
 
-    def decide(self, token: str, decision: str, post_now: bool = False) -> dict[str, Any]:
+    def decide(self, token: str, decision: str) -> dict[str, Any]:
         """Use a button once. Raises ApprovalError for an unknown, outdated or already-used button."""
         with self.db.tx() as conn:
             row = conn.execute("SELECT * FROM approvals WHERE id=?", (token,)).fetchone()
@@ -211,10 +204,10 @@ class Store:
                 raise ApprovalError("Bu eski versiya tugmasi — eng so'nggi xabardagi tugmalardan foydalaning.")
             if row["status"] != "pending":
                 raise ApprovalError("Bu tugma allaqachon bosilgan.")
-            conn.execute("UPDATE approvals SET status=?, decided_at=?, post_now=? WHERE id=? AND status='pending'",
-                         (decision, now_iso(), int(post_now), token))
+            conn.execute("UPDATE approvals SET status=?, decided_at=? WHERE id=? AND status='pending'",
+                         (decision, now_iso(), token))
         out = dict(row)
-        out["status"], out["post_now"] = decision, int(post_now)
+        out["status"] = decision
         return out
 
     def supersede_approvals(self, video_id: int, stages: Iterable[str] | None = None) -> None:
@@ -225,45 +218,3 @@ class Store:
             sql += f" AND stage IN ({','.join('?' * len(st))})"
             args += st
         self.db.execute(sql, args)
-
-    # --- posts ----------------------------------------------------------------------------------------------
-    def create_posts(self, video_id: int, render_id: int, slot_at: datetime, dry_run: bool) -> list[int]:
-        """One post per platform (idempotent: an existing live post for the video is kept)."""
-        ids = []
-        now = now_iso()
-        with self.db.tx() as conn:
-            for platform in PLATFORMS:
-                row = conn.execute("SELECT id FROM posts WHERE video_id=? AND platform=? AND status<>'cancelled'",
-                                   (video_id, platform)).fetchone()
-                if row:
-                    ids.append(row["id"])
-                    continue
-                marker = secrets.token_hex(6)
-                cur = conn.execute("""INSERT INTO posts(video_id, render_id, platform, status, slot_at, dry_run, marker,
-                                      created_at, updated_at) VALUES (?, ?, ?, 'queued', ?, ?, ?, ?, ?)""",
-                                   (video_id, render_id, platform, iso(slot_at), int(dry_run), marker, now, now))
-                ids.append(cur.lastrowid)
-        return ids
-
-    def post(self, post_id: int) -> dict[str, Any] | None:
-        return self.db.one("SELECT * FROM posts WHERE id=?", (post_id,))
-
-    def posts_for(self, video_id: int) -> list[dict[str, Any]]:
-        return [dict(r) for r in self.db.query(
-            "SELECT * FROM posts WHERE video_id=? AND status<>'cancelled' ORDER BY platform DESC", (video_id,))]
-
-    def all_posts(self) -> list[dict[str, Any]]:
-        return [dict(r) for r in self.db.query("SELECT * FROM posts WHERE status<>'cancelled' ORDER BY slot_at DESC")]
-
-    def update_post(self, post_id: int, status: str | None = None, detail: str = "", **fields: Any) -> None:
-        with self.db.tx() as conn:
-            old = conn.execute("SELECT status FROM posts WHERE id=?", (post_id,)).fetchone()
-            if status:
-                fields["status"] = status
-            if fields:
-                cols = ", ".join(f"{k}=?" for k in fields)
-                vals = [iso(v) if isinstance(v, datetime) else v for v in fields.values()]
-                conn.execute(f"UPDATE posts SET {cols}, updated_at=? WHERE id=?", (*vals, now_iso(), post_id))
-            if status and old and old["status"] != status:
-                conn.execute("""INSERT INTO post_events(post_id, from_status, to_status, detail, created_at)
-                                VALUES (?, ?, ?, ?, ?)""", (post_id, old["status"], status, detail[:500], now_iso()))

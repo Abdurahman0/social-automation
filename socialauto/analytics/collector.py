@@ -89,8 +89,8 @@ class Collector:
     # --- refresh ------------------------------------------------------------------------------------------
     def refresh(self, force_reports: bool = False) -> list[tuple[str, str]]:
         """Refresh every connected platform. Returns owner alerts [(key, Uzbek text)] (expired auth only)."""
-        from ..publishing.instagram import InstagramAuthError
-        from ..publishing.youtube import YouTubeAuthError
+        from ..platforms.instagram import InstagramAuthError
+        from ..platforms.youtube import YouTubeAuthError
         alerts = []
         conn = self.connected()
         for platform, factory, fn in (("youtube", self.youtube_factory, self.refresh_youtube),
@@ -140,10 +140,7 @@ class Collector:
 
     def save_media(self, platform: str, remote_id: str, title: str, permalink: str | None, thumb_url: str | None,
                    posted_at: str | None, duration: float | None) -> None:
-        video_id = None
-        row = self.db.one("SELECT video_id FROM posts WHERE platform=? AND remote_id=?", (platform, remote_id))
-        if row:
-            video_id = row["video_id"]
+        video_id = self._our_video(platform, remote_id, permalink)
         thumb = self._cache_thumb(platform, remote_id, thumb_url)
         self.db.execute("""INSERT INTO media(platform, remote_id, video_id, title, permalink, thumb_path, posted_at,
                            duration, fetched_at) VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(platform, remote_id) DO UPDATE SET
@@ -153,6 +150,15 @@ class Collector:
                            fetched_at=excluded.fetched_at""",
                         (platform, remote_id, video_id, title[:200], permalink, thumb, posted_at, duration,
                          iso(self.clock())))
+
+    def _our_video(self, platform: str, remote_id: str, permalink: str | None) -> int | None:
+        """Is this media one of our reels? Matched through the live links Buffer reported for its drafts."""
+        import json as _json
+        for row in self.db.query("SELECT video_id, live_links_json FROM reels WHERE live_links_json<>'{}'"):
+            link = (_json.loads(row["live_links_json"]) or {}).get(platform, "")
+            if link and (remote_id in link or (permalink and permalink.rstrip("/") == link.rstrip("/"))):
+                return row["video_id"]
+        return None
 
     def save_media_stats(self, platform: str, remote_id: str, **values: Any) -> None:
         day = local_day(self.clock())
@@ -191,7 +197,7 @@ class Collector:
 
     # --- YouTube ------------------------------------------------------------------------------------------
     def refresh_youtube(self, yt, reports: bool = True) -> None:
-        from ..publishing.youtube import watch_url
+        from ..platforms.youtube import watch_url
         ch = yt.channel()
         st = ch.get("statistics", {})
         self.save_account("youtube", int(st.get("subscriberCount") or 0) if not st.get("hiddenSubscriberCount") else None,
@@ -224,8 +230,8 @@ class Collector:
                 self.save_media_stats("youtube", data["video"], watch_minutes=float(data["estimatedMinutesWatched"]),
                                       avg_view_seconds=float(data["averageViewDuration"]),
                                       avg_view_pct=float(data["averageViewPercentage"]), shares=int(data["shares"]))
-        for post in self.db.query("""SELECT remote_id FROM posts WHERE platform='youtube' AND status='published'
-                                     AND dry_run=0 AND remote_id IS NOT NULL ORDER BY id DESC LIMIT 20"""):
+        for post in self.db.query("""SELECT remote_id FROM media WHERE platform='youtube' AND video_id IS NOT NULL
+                                     ORDER BY posted_at DESC LIMIT 20"""):
             try:
                 rep = yt.report(startDate="2005-01-01", endDate=today.isoformat(), metrics="audienceWatchRatio",
                                 dimensions="elapsedVideoTimeRatio", filters=f"video=={post['remote_id']}")
@@ -284,8 +290,8 @@ class Collector:
 
 
 def make_collector(settings, db: Database, kv: KV, clock) -> Collector:
-    from ..app import real_instagram, real_youtube
-    return Collector(settings, db, kv, lambda: real_youtube(settings), lambda: real_instagram(settings), clock)
+    from ..app import instagram_stats, youtube_stats
+    return Collector(settings, db, kv, lambda: youtube_stats(settings), lambda: instagram_stats(settings), clock)
 
 
 __all__ = ["Collector", "make_collector", "media_key", "local_day", "Path"]

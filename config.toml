@@ -1,33 +1,20 @@
 # Social Automation settings. Secrets are NOT here: they live in .env and secrets/ (see .env.example).
 # Change the niche with ONE line: [content] niche.
 
-# Law 4: true until the owner connects real accounts and switches it off. In dry-run, "posts" go to
-# data/dryrun_posts.json and approvals given in dry-run never authorize a real post.
+# Owner law 15: the bot NEVER publishes or schedules anything; it only creates Buffer drafts and a story draft.
+# dry_run = true: even the Buffer drafts are not created for real — they are only written to data/dryrun_posts.json.
 dry_run = true
-# Approval 2: send the finished video for a final check before posting.
-final_check = true
 # Language of Telegram texts to the owner ("uz" or "en").
 owner_language = "uz"
-# Which pipeline runs: "owner_reel" = the owner's own reel flow (Task 04: water/wastewater, Uzbek, research -> topic ->
-# 8-part script -> owner's voice -> real B-roll + Remotion -> owner's cover -> git reels/ + Buffer drafts -> story).
-# "facts" = the earlier English facts flow (AI images, direct YouTube/Instagram posting).
-flow = "owner_reel"
 
 [content]
-# Used by the "facts" flow; the owner_reel flow uses [reel] and the niche below as its topic area.
-niche = "water and wastewater in Uzbekistan and the world"
-style = "a warm, curious narrator; one surprising fact or true mini-story per video, told with a hook in the first sentence, a twist or payoff at the end"
-language = "English"
-audience = "curious adults 18-40 who like learning something new in under a minute"
-min_seconds = 30          # target narration length
-max_seconds = 45
-hard_max_seconds = 59     # never longer (YouTube Shorts + Instagram Reels)
-scenes = 6                # images per video
+niche = "water and wastewater in Uzbekistan and the world"   # change the topic area with this one line
+audience = "people in Uzbekistan who care about water, utilities and the environment"
 
 [schedule]
 timezone = "Asia/Tashkent"
-slot_times = ["19:00"]    # one video per day
-# The bot proposes the next idea when the next free slot is this close and nothing is in the pipeline.
+slot_times = ["19:00"]    # the planned publish date/time of each reel (files are named by it; you schedule in Buffer)
+# The bot starts the next research when the next free date is this close and nothing is in the pipeline.
 propose_lead_hours = 30
 # An approved video needs at least this many minutes before its slot (else the next slot is used).
 min_lead_minutes = 30
@@ -42,20 +29,7 @@ min_interval_seconds = 5
 limit_backoff_minutes = 60
 
 [video]
-width = 1080
-height = 1920
-fps = 30
-x264_preset = "medium"
-image_provider = "pollinations"   # pollinations (free, no key) | placeholder (offline cards, tests only)
-pollinations_model = "flux"
-image_min_interval_seconds = 45   # the free tier allows ~1 image per 45 s per IP
-image_retries = 6
-image_timeout_seconds = 180
-art_style = "cinematic photograph, rich colour, shallow depth of field"
-music_dir = "assets/music"
-music_volume_db = -18
-font = "assets/fonts/Montserrat-ExtraBold.ttf"
-headline_font = "assets/fonts/Anton-Regular.ttf"
+music_dir = "assets/music"            # royalty-free music files; without them a soft bed is synthesized
 telegram_max_mb = 48
 
 [voice]
@@ -79,20 +53,17 @@ recent_posts = 30                     # research never repeats the last N posts
 broll_providers = ["pexels", "pixabay", "commons"]   # pexels/pixabay only when their free keys are in .env
 remotion_concurrency = 1           # one Chrome tab: fits the 3 GB cap with the bot
 music_volume_db = -20
-publish_direct = false                # fallback direct YouTube/Instagram posting (off: Buffer drafts are used)
 live_check_minutes = 15
 
 [youtube]
+# Read-only statistics (scopes youtube.readonly + yt-analytics.readonly). The bot never uploads.
 client_secret_file = "secrets/youtube_client_secret.json"
 token_file = "secrets/youtube_token.json"
 expected_channel_id = ""  # filled by `python -m socialauto youtube-auth`
-category_id = "27"        # Education
 
 [instagram]
 graph_version = "v27.0"
-token_file = "secrets/instagram.json"   # written by `python -m socialauto instagram-connect`
-share_to_feed = true
-container_timeout_minutes = 15
+token_file = "secrets/instagram.json"   # read-only statistics; written by `python -m socialauto instagram-connect`
 
 [web]
 host = "127.0.0.1"

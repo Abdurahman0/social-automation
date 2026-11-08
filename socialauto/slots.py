@@ -7,7 +7,7 @@ from __future__ import annotations
 from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from ..config import ScheduleConfig
+from .config import ScheduleConfig
 
 
 class SlotConfigError(ValueError):
@@ -60,6 +60,6 @@ def next_free_slot(cfg: ScheduleConfig, now: datetime, taken: set[datetime], aft
 
 def describe(cfg: ScheduleConfig, slot: datetime) -> str:
     """Uzbek, owner's zone: "9-noyabr, 19:00"."""
-    from ..claude_budget import MONTHS_UZ
+    from .claude_budget import MONTHS_UZ
     local = slot.astimezone(zone(cfg))
     return f"{local.day}-{MONTHS_UZ[local.month - 1]}, {local:%H:%M}"

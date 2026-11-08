@@ -1,40 +1,29 @@
-"""Instagram Graph API (Instagram API with Facebook Login), official endpoints only, and a dry-run stand-in.
+"""Instagram Graph API (Instagram API with Facebook Login) — READ-ONLY: account and media statistics.
 
-No unofficial/private APIs and no password logins (account-ban risk). Requirements: an Instagram Business or Creator
-account linked to a Facebook Page, a Meta app, and a token with instagram_basic, instagram_content_publish,
-instagram_manage_insights, pages_show_list, pages_read_engagement.
-
-Tokens (secrets/instagram.json, chmod 600, written by `python -m socialauto instagram-connect`):
-- a long-lived user token (~60 days), refreshed automatically by exchanging it again while it is still valid
-  (when less than 10 days are left);
-- the Page token derived from it (no fixed expiry), used for the calls.
-
-Reels publishing (2026 docs, Graph API v27.0): POST /{ig-user-id}/media (media_type=REELS, video_url, caption,
-cover_url, share_to_feed) -> poll GET /{container}?fields=status_code until FINISHED -> POST /{ig-user-id}/media_publish
-(creation_id) -> GET /{media}?fields=permalink. The video_url must be public: see tunnel.py.
-Publishing limit: GET /{ig-user-id}/content_publishing_limit (quota_usage / config.quota_total per 24 h).
+Owner law 15: the bot never publishes anything. There are no container / publish / story calls here and the token is
+requested only with read permissions: instagram_basic, instagram_manage_insights, pages_show_list,
+pages_read_engagement. Tokens (secrets/instagram.json, chmod 600, written by `python -m socialauto instagram-connect`):
+a long-lived user token (~60 days) refreshed automatically while valid (< 10 days left), and the Page token derived from
+it (no fixed expiry), used for the calls. Metric names follow the 2026 docs (`views`; `impressions`/`plays` are gone).
 """
 
 from __future__ import annotations
 
 import json
 import logging
-import secrets
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Callable, Protocol
+from typing import Any, Callable
 
 import requests
 
-from .dryrun import DryRunLog
 
 log = logging.getLogger(__name__)
 
 GRAPH = "https://graph.facebook.com/{version}/"
 REFRESH_BEFORE = timedelta(days=10)
-PERMISSIONS = ("instagram_basic", "instagram_content_publish", "instagram_manage_insights", "pages_show_list",
-               "pages_read_engagement")
+PERMISSIONS = ("instagram_basic", "instagram_manage_insights", "pages_show_list", "pages_read_engagement")
 MEDIA_FIELDS = "id,caption,media_type,media_product_type,permalink,thumbnail_url,media_url,timestamp,like_count,comments_count"
 REEL_METRICS = ("views", "reach", "likes", "comments", "shares", "saved", "total_interactions",
                 "ig_reels_avg_watch_time", "ig_reels_video_view_total_time")
@@ -58,40 +47,17 @@ class InstagramAuthError(InstagramError):
     """Token missing, expired or revoked: run `python -m socialauto instagram-connect` again."""
 
 
-class InstagramPublishLimit(InstagramError):
-    """The 24-hour publishing limit is used up; `reopens_at` says when a post is possible again."""
-
-    def __init__(self, message: str, reopens_at: datetime | None = None):
-        super().__init__(message)
-        self.reopens_at = reopens_at
-
-
 def classify(status: int, payload: dict[str, Any]) -> InstagramError:
     err = (payload or {}).get("error") or {}
     code, sub = err.get("code"), err.get("error_subcode")
     msg = f"HTTP {status} code {code}/{sub}: {err.get('message', '')}"[:400]
     if code in (190, 102) or (isinstance(code, int) and (code == 10 or 200 <= code <= 299)):
         return InstagramAuthError(msg)
-    if sub == 2207042 or (code == 9 and sub in (None, 2207042)):
-        return InstagramPublishLimit(msg)
     if code in (4, 17, 32, 613, 80002):
         return InstagramRetryable(msg, 900)
-    if sub == 2207027 or code == 9007:
-        return InstagramRetryable(msg, 60)
     if status >= 500 or code in (1, 2):
         return InstagramRetryable(msg, 120)
     return InstagramError(msg)
-
-
-class InstagramClient(Protocol):
-    dry_run: bool
-
-    def publishing_quota(self) -> tuple[int, int]: ...
-    def create_reel(self, video_url: str, cover_url: str | None, caption: str, share_to_feed: bool) -> str: ...
-    def container_status(self, container_id: str) -> str: ...
-    def publish(self, container_id: str) -> str: ...
-    def permalink(self, media_id: str) -> str: ...
-    def find_by_caption(self, caption: str, since: datetime) -> str | None: ...
 
 
 # --- token file ---------------------------------------------------------------------------------------------------
@@ -147,7 +113,8 @@ class GraphInstagramClient:
     def ig_user_id(self) -> str:
         return self.tokens()["ig_user_id"]
 
-    def _request(self, method: str, path: str, params: dict[str, Any] | None = None, token: str | None = None) -> dict:
+    def _request(self, path: str, params: dict[str, Any] | None = None, token: str | None = None) -> dict:
+        """A GET request (this client never sends anything that changes the account)."""
         params = dict(params or {})
         if token is None:
             t = self.tokens()
@@ -155,8 +122,7 @@ class GraphInstagramClient:
         params["access_token"] = token
         url = path if path.startswith("http") else self.base + path.lstrip("/")
         try:
-            resp = self.session.request(method, url, params=params if method == "GET" else None,
-                                        data=params if method != "GET" else None, timeout=60)
+            resp = self.session.get(url, params=params, timeout=60)
         except requests.RequestException as exc:
             raise InstagramRetryable(f"network: {type(exc).__name__}") from exc
         try:
@@ -168,10 +134,7 @@ class GraphInstagramClient:
         return payload
 
     def get(self, path: str, **params: Any) -> dict:
-        return self._request("GET", path, params)
-
-    def post(self, path: str, **params: Any) -> dict:
-        return self._request("POST", path, params)
+        return self._request(path, params)
 
     # --- tokens -------------------------------------------------------------------------------------------
     def refresh_if_needed(self) -> bool:
@@ -182,13 +145,13 @@ class GraphInstagramClient:
             return False
         if datetime.fromisoformat(expires) - self.clock() > REFRESH_BEFORE:
             return False
-        fresh = self._request("GET", "oauth/access_token", {
+        fresh = self._request("oauth/access_token", {
             "grant_type": "fb_exchange_token", "client_id": self.app_id, "client_secret": self.app_secret,
             "fb_exchange_token": data["user_token"]}, token="")
         data["user_token"] = fresh["access_token"]
         data["user_token_expires_at"] = (self.clock() + timedelta(seconds=int(fresh.get("expires_in") or 5184000))
                                          ).isoformat(timespec="seconds")
-        pages = self._request("GET", "me/accounts", {"fields": "id,name,access_token"}, token=data["user_token"])
+        pages = self._request("me/accounts", {"fields": "id,name,access_token"}, token=data["user_token"])
         for page in pages.get("data", []):
             if page["id"] == data.get("page_id") and page.get("access_token"):
                 data["page_token"] = page["access_token"]
@@ -196,41 +159,8 @@ class GraphInstagramClient:
         log.info("Instagram long-lived token refreshed")
         return True
 
-    # --- publishing ---------------------------------------------------------------------------------------
-    def publishing_quota(self) -> tuple[int, int]:
-        data = self.get(f"{self.ig_user_id}/content_publishing_limit", fields="quota_usage,config")
-        item = (data.get("data") or [{}])[0]
-        return int(item.get("quota_usage") or 0), int((item.get("config") or {}).get("quota_total") or 50)
-
-    def create_reel(self, video_url: str, cover_url: str | None, caption: str, share_to_feed: bool) -> str:
-        params = {"media_type": "REELS", "video_url": video_url, "caption": caption,
-                  "share_to_feed": "true" if share_to_feed else "false"}
-        if cover_url:
-            params["cover_url"] = cover_url
-        return self.post(f"{self.ig_user_id}/media", **params)["id"]
-
-    def container_status(self, container_id: str) -> str:
-        data = self.get(container_id, fields="status_code,status")
-        return str(data.get("status_code") or "IN_PROGRESS")
-
-    def publish(self, container_id: str) -> str:
-        return self.post(f"{self.ig_user_id}/media_publish", creation_id=container_id)["id"]
-
-    def permalink(self, media_id: str) -> str:
-        return self.get(media_id, fields="permalink").get("permalink", "")
-
     def recent_media(self, limit: int = 50) -> list[dict[str, Any]]:
         return self.get(f"{self.ig_user_id}/media", fields=MEDIA_FIELDS, limit=limit).get("data", [])
-
-    def find_by_caption(self, caption: str, since: datetime) -> str | None:
-        """A post with exactly this caption made after `since` (the duplicate guard after a crash)."""
-        want = " ".join(caption.split())
-        for m in self.recent_media(25):
-            ts = m.get("timestamp")
-            when = datetime.strptime(ts, "%Y-%m-%dT%H:%M:%S%z") if ts else None
-            if when and when >= since - timedelta(minutes=5) and " ".join((m.get("caption") or "").split()) == want:
-                return m["id"]
-        return None
 
     # --- analytics ----------------------------------------------------------------------------------------
     def account(self) -> dict[str, Any]:
@@ -297,63 +227,3 @@ def connect(short_token: str, app_id: str, app_secret: str, version: str, token_
             "connected_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     save_tokens(token_file, data)
     return {"username": data["username"], "page_name": data["page_name"], "expires_at": data["user_token_expires_at"]}
-
-
-class DryRunInstagramClient:
-    """No network (law 4): a Reel "post" is written to data/dryrun_posts.json."""
-    dry_run = True
-
-    def __init__(self, log_file: DryRunLog, clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc)):
-        self.log = log_file
-        self.clock = clock
-        self.fail_next: list[Exception] = []
-        self.containers: dict[str, dict[str, Any]] = {}
-        self.quota_used = 0
-        self.quota_total = 50
-
-    def _maybe_fail(self) -> None:
-        if self.fail_next:
-            raise self.fail_next.pop(0)
-
-    def publishing_quota(self) -> tuple[int, int]:
-        self._maybe_fail()
-        return self.quota_used, self.quota_total
-
-    def create_reel(self, video_url: str, cover_url: str | None, caption: str, share_to_feed: bool) -> str:
-        self._maybe_fail()
-        cid = "dryrun-container-" + secrets.token_hex(4)
-        self.containers[cid] = {"video_url": video_url, "cover_url": cover_url, "caption": caption,
-                                "share_to_feed": share_to_feed, "status": "FINISHED"}
-        return cid
-
-    def container_status(self, container_id: str) -> str:
-        self._maybe_fail()
-        c = self.containers.get(container_id)
-        return c["status"] if c else "FINISHED"     # after a restart the in-memory container is gone: treat as ready
-
-    def publish(self, container_id: str) -> str:
-        self._maybe_fail()
-        c = self.containers.get(container_id, {})
-        if c.get("status") == "PUBLISHED":
-            raise InstagramError("container already published")
-        media_id = "dryrun-ig-" + secrets.token_hex(4)
-        self.log.append({"platform": "instagram", "remote_id": media_id, "container": container_id,
-                         "caption": c.get("caption", ""), "video": c.get("video_url", ""),
-                         "cover": c.get("cover_url", ""), "share_to_feed": c.get("share_to_feed", True),
-                         "marker": c.get("marker", "")})
-        if c:
-            c["status"] = "PUBLISHED"
-        self.quota_used += 1
-        return media_id
-
-    def permalink(self, media_id: str) -> str:
-        self._maybe_fail()
-        return ""
-
-    def find_by_caption(self, caption: str, since: datetime) -> str | None:
-        self._maybe_fail()
-        want = " ".join(caption.split())
-        for e in self.log.read():
-            if e.get("platform") == "instagram" and " ".join(e.get("caption", "").split()) == want:
-                return e["remote_id"]
-        return None

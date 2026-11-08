@@ -254,6 +254,21 @@ MIGRATIONS.append([
 ])
 
 
+MIGRATIONS.append([
+    # Owner law 15 (Task 05): the bot never posts or schedules anything, and never makes covers. The direct-posting
+    # tables and the bot-made cover / post-now columns are removed.
+    "DROP TABLE IF EXISTS post_events",
+    "DROP TABLE IF EXISTS posts",
+    "ALTER TABLE renders DROP COLUMN thumb_youtube",
+    "ALTER TABLE renders DROP COLUMN cover_instagram",
+    "ALTER TABLE approvals DROP COLUMN post_now",
+    "ALTER TABLE videos DROP COLUMN post_now",
+    "ALTER TABLE videos DROP COLUMN announced_at",
+    "UPDATE videos SET status='done' WHERE status IN ('posted', 'partial', 'scheduled')",
+    "ALTER TABLE reels ADD COLUMN live_links_json TEXT NOT NULL DEFAULT '{}'",
+])
+
+
 def utcnow() -> datetime:
     return datetime.now(timezone.utc).replace(microsecond=0)
 

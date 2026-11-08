@@ -185,7 +185,7 @@ def create_story_draft(buffer: BufferClient, cover: Path, link: str, text: str, 
         return None
     links = public_files([cover]) if (public_files and not buffer.dry_run) else _local_urls([cover])
     with links as (image_url,):
-        return buffer.create_draft(ig, text, None, image_url, story_meta(link, text))
+        return buffer.create_draft(ig, text, None, image_url, story_meta(link, text), reminder=True)
 
 
 __all__ = ["publish_git", "learn_style", "write_captions", "create_drafts", "rename_drafts", "live_link",

@@ -24,22 +24,13 @@ from ..analytics.collector import TASHKENT, UPDATED_KEY, Collector, make_collect
 from ..analytics.metrics import Metrics
 from ..config import Settings
 from ..db import KV, Database, parse_iso
-from ..store import ACTIVE, STATUS_UZ, Store
-from ..publishing import slots
+from ..store import STATUS_UZ, Store
+from .. import slots
 
 STATIC = Path(__file__).resolve().parent / "static"
 COOKIE = "sa_session"
 SESSION_DAYS = 30
 REFRESH_MIN_INTERVAL = timedelta(minutes=5)
-
-PIPELINE_COLUMNS = [
-    ("idea", "G'oya va ssenariy", ("drafting", "revising", "script_pending")),
-    ("voice", "Ovoz kutilmoqda", ("voice_waiting", "voice_check", "voice_processing")),
-    ("making", "Tayyorlanmoqda", ("rendering",)),
-    ("approval", "Tasdiq kutilmoqda", ("video_pending",)),
-    ("scheduled", "Rejalashtirilgan", ("scheduled",)),
-    ("posted", "Joylangan", ("posted", "partial")),
-]
 
 
 def _secret(settings: Settings) -> bytes:
@@ -206,33 +197,10 @@ def create_app(settings: Settings, db: Database | None = None, collector: Collec
     @app.get("/api/pipeline")
     def pipeline(request: Request) -> dict:
         authed(request)
-        if settings.flow == "owner_reel":
-            return reel_pipeline()
-        cols = []
-        rows = store.videos(limit=300)
-        for key, label, statuses in PIPELINE_COLUMNS:
-            items = []
-            for v in rows:
-                if v["status"] not in statuses:
-                    continue
-                if key == "posted" and len(items) >= 12:
-                    continue
-                render = store.render(v["render_id"]) if v["render_id"] else None
-                posts = store.posts_for(v["id"])
-                items.append({
-                    "title": v["title"] or "Yangi g'oya",
-                    "status": STATUS_UZ.get(v["status"], ""),
-                    "slot": slots.describe(settings.schedule, parse_iso(v["slot_at"])) if v["slot_at"] else None,
-                    "thumb": f"/media/render/{media_key('render', str(render['id']))}" if render and render.get("thumb_youtube") else None,
-                    "origin_voice": v["origin"] == "voice",
-                    "posts": [{"platform": p["platform"], "state": p["status"], "dry_run": bool(p["dry_run"]),
-                               "link": p["permalink"] if not p["dry_run"] else None} for p in posts],
-                })
-            cols.append({"key": key, "label": label, "items": items})
-        return {"columns": cols, "dry_run": settings.dry_run}
+        return reel_pipeline()
 
     def reel_pipeline() -> dict:
-        from ..reel.flow import STAGES, STATUS_STAGE, Reels
+        from ..reel.state import STAGES, STATUS_STAGE, Reels
         reels = Reels(db)
         rows = store.videos(limit=300)
         cols = []
@@ -242,24 +210,24 @@ def create_app(settings: Settings, db: Database | None = None, collector: Collec
                 stage = STATUS_STAGE.get(v["status"])
                 if not stage or stage[0] != key:
                     continue
-                if v["status"] == "posted" and len([i for i in items if i["done"]]) >= 8:
+                if v["status"] == "done" and len([i for i in items if i["done"]]) >= 8:
                     continue
                 r = reels.get(v["id"]) or {}
                 items.append({"key": reel_key(v["id"]), "title": v["title"] or "Yangi tadqiqot",
-                              "status": STATUS_UZ.get(v["status"], ""), "who": stage[1], "done": v["status"] == "posted",
+                              "status": STATUS_UZ.get(v["status"], ""), "who": stage[1], "done": v["status"] == "done",
                               "version": r.get("version") or 0,
                               "date": r.get("base", "")[:10] or None,
                               "slot": slots.describe(settings.schedule, parse_iso(v["slot_at"])) if v["slot_at"] else None,
                               "origin_voice": v["origin"] == "voice"})
             cols.append({"key": key, "label": label, "items": items})
-        return {"flow": "owner_reel", "columns": cols, "dry_run": settings.dry_run}
+        return {"columns": cols, "dry_run": settings.dry_run}
 
     @app.get("/api/reels/{key}")
     def reel_detail(request: Request, key: str) -> dict:
         authed(request)
         from ..app import reel_places
         from ..reel import broll as broll_mod, research as research_mod, script as script_mod
-        from ..reel.flow import STAGES, STATUS_STAGE, Reels
+        from ..reel.state import STAGES, STATUS_STAGE, Reels
         v = reel_video(key)
         if not v:
             raise HTTPException(status_code=404, detail="not_found")
@@ -300,6 +268,7 @@ def create_app(settings: Settings, db: Database | None = None, collector: Collec
             "sources": sources, "checklist": r.get("checklist") or {}, "frames": frames,
             "drafts": [names.get(k, k) for k in (r.get("drafts") or {})], "git": r.get("git_note"),
             "live": r.get("live_link"), "story": bool(r.get("story_draft")), "fixes": r.get("fix_notes") or [],
+            "cover": bool(r.get("cover_path")),
             "dry_run": settings.dry_run,
         }
 
@@ -307,7 +276,7 @@ def create_app(settings: Settings, db: Database | None = None, collector: Collec
     def reel_frame(request: Request, key: str, version: int, index: int):
         authed(request)
         from ..app import reel_places
-        from ..reel.flow import Reels
+        from ..reel.state import Reels
         v = reel_video(key)
         r = Reels(db).get(v["id"]) if v else None
         if not r:
@@ -355,15 +324,6 @@ def create_app(settings: Settings, db: Database | None = None, collector: Collec
         if not path or not Path(path).exists():
             raise HTTPException(status_code=404, detail="not_found")
         return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
-
-    @app.get("/media/render/{key}")
-    def render_thumb(request: Request, key: str):
-        authed(request)
-        for r in db.query("SELECT id, thumb_youtube FROM renders WHERE thumb_youtube IS NOT NULL ORDER BY id DESC LIMIT 500"):
-            if media_key("render", str(r["id"])) == key and Path(r["thumb_youtube"]).exists():
-                return FileResponse(r["thumb_youtube"], media_type="image/jpeg",
-                                    headers={"Cache-Control": "private, max-age=3600"})
-        raise HTTPException(status_code=404, detail="not_found")
 
     # --- frontend -----------------------------------------------------------------------------------------
     @app.get("/", response_class=HTMLResponse)

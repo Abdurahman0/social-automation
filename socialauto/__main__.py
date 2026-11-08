@@ -1,10 +1,10 @@
 """Command line: `python -m socialauto <command>`.
 
-    run                 the Telegram bot service (approvals, voice intake, jobs, posting, analytics refresh)
+    run                 the Telegram bot service (research, approvals, voice intake, render, Buffer drafts, analytics)
     web                 the dashboard (http://localhost:8090)
     check               what is configured and what is missing (no secrets printed)
-    youtube-auth        connect the YouTube channel (browser consent, once)
-    instagram-connect   connect Instagram (paste a token from Graph API Explorer, once)
+    youtube-auth        connect YouTube statistics (read-only browser consent, once)
+    instagram-connect   connect Instagram statistics (read-only; paste a token from Graph API Explorer, once)
     refresh-analytics   fetch statistics now
     new [topic]         queue a new idea (same as /new in Telegram)
 """
@@ -31,7 +31,7 @@ def cmd_run(settings) -> None:
         sys.exit("TELEGRAM_BOT_TOKEN and TELEGRAM_ALLOWED_USER_IDS must be set in .env (see docs/OWNER_TODO.md).")
     app = build_app(settings)
     collector = make_collector(settings, app.db, app.kv, app.clock)
-    log.info("Starting the bot (dry_run=%s, final_check=%s)", settings.dry_run, settings.final_check)
+    log.info("Starting the bot (dry_run=%s; the bot never posts — Buffer drafts only)", settings.dry_run)
     TelegramBot(app, collector).run()
 
 
@@ -53,7 +53,9 @@ def cmd_check(settings) -> int:
         ok = ok and good
         print(("  ✔ " if good else "  ✘ ") + text)
     print("Social Automation — check")
-    line(True, f"mode: {'DRY-RUN (nothing is really posted)' if settings.dry_run else 'LIVE'}; final check: {settings.final_check}")
+    line(True, "mode: " + ("DRY-RUN (Buffer drafts are only recorded, not created)" if settings.dry_run
+                           else "Buffer drafts are created for real (the bot never posts or schedules)"))
+    line(bool(settings.buffer_api_key), "Buffer API key in .env (drafts, statistics)")
     line(bool(settings.telegram_token), "Telegram bot token in .env")
     line(bool(settings.allowed_user_ids), "Telegram allowed user id(s) in .env")
     line(bool(settings.dashboard_password), "dashboard password in .env")
@@ -67,27 +69,27 @@ def cmd_check(settings) -> int:
     ig = settings.resolve(settings.instagram.token_file).exists()
     line(ig, "Instagram connected" + ("" if ig else " (owner step: instagram-connect)"))
     line(bool(settings.meta_app_id and settings.meta_app_secret), "Meta app id/secret in .env (token auto-refresh)")
-    from .publishing.tunnel import TunnelError, cloudflared_binary
+    from .platforms.tunnel import TunnelError, cloudflared_binary
     try:
         cloudflared_binary(settings.root)
-        line(True, "cloudflared installed (temporary public links for Instagram)")
+        line(True, "cloudflared installed (temporary public links for Buffer drafts)")
     except TunnelError:
         line(False, "cloudflared missing: scripts/install_cloudflared.sh")
     return 0 if ok else 1
 
 
 def cmd_youtube_auth(settings) -> None:
-    from .publishing.youtube import GoogleYouTubeClient, authorize
+    from .platforms.youtube import YouTubeStats, authorize
     secret = settings.resolve(settings.youtube.client_secret_file)
     token = settings.resolve(settings.youtube.token_file)
     authorize(secret, token)
-    channel = GoogleYouTubeClient(secret, token).channel()
+    channel = YouTubeStats(secret, token).channel()
     set_config_value(settings.root / "config.toml", "youtube", "expected_channel_id", json.dumps(channel["id"]))
-    print(f"YouTube connected: {channel['snippet']['title']}. Uploads will only ever go to this channel.")
+    print(f"YouTube statistics connected (read-only): {channel['snippet']['title']}.")
 
 
 def cmd_instagram_connect(settings) -> None:
-    from .publishing.instagram import connect
+    from .platforms.instagram import connect
     if not (settings.meta_app_id and settings.meta_app_secret):
         sys.exit("Put META_APP_ID and META_APP_SECRET into .env first (docs/OWNER_TODO.md).")
     token = getpass.getpass("Paste the token from Graph API Explorer (it is not shown): ").strip()
@@ -99,7 +101,8 @@ def cmd_instagram_connect(settings) -> None:
         return pages[int(k) - 1]
     info = connect(token, settings.meta_app_id, settings.meta_app_secret, settings.instagram.graph_version,
                    settings.resolve(settings.instagram.token_file), choose=choose)
-    print(f"Instagram connected: @{info['username']} (Page: {info['page_name']}). The token renews itself automatically.")
+    print(f"Instagram statistics connected (read-only): @{info['username']} (Page: {info['page_name']}). "
+          "The token renews itself automatically.")
 
 
 def main(argv: list[str] | None = None) -> int:

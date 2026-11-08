@@ -410,7 +410,7 @@ function refreshButton(after) {
 }
 function banners(st) {
   const out = [];
-  if (st.dry_run) out.push(h("div", { class: "banner" }, h("span", { text: "🧪" }), h("div", {}, h("b", { text: "Sinov rejimi yoqilgan. " }), "Videolar haqiqatda joylanmaydi; joylash yozuvlari faqat sinov uchun saqlanadi. Hisoblar ulanib, sinov rejimi o'chirilgach, haqiqiy joylash boshlanadi.")));
+  if (st.dry_run) out.push(h("div", { class: "banner" }, h("span", { text: "🧪" }), h("div", {}, h("b", { text: "Sinov rejimi yoqilgan. " }), "Buffer qoralamalari haqiqatda yaratilmaydi — faqat yozib qo'yiladi. Bot hech qachon o'zi joylamaydi yoki rejalashtirmaydi: Buffer'da qoralama tayyor bo'lgach, tasdiqlab rejalashtirish sizda.")));
   for (const [p, info] of Object.entries(st.platforms)) if (info.problem === "auth") out.push(h("div", { class: "banner" }, h("span", { text: "🔑" }), h("div", {}, h("b", { text: `${PF[p].name} ruxsati tugagan. ` }), "Statistika eski ko'rinishda qoldi. Qayta ulash: ", h("code", { text: `.venv/bin/python -m socialauto ${p === "youtube" ? "youtube-auth" : "instagram-connect"}` }))));
   return out;
 }
@@ -418,7 +418,7 @@ function banners(st) {
 // ---------------------------------------------------------------- connect state
 const CONNECT_STEPS = {
   youtube: ["Google Cloud'da loyiha oching va «YouTube Data API v3» hamda «YouTube Analytics API» ni yoqing.", "OAuth mijozini (Desktop app) yarating va JSON faylni secrets/youtube_client_secret.json ga saqlang.", ["Terminalda ishga tushiring: ", "code:.venv/bin/python -m socialauto youtube-auth"], "Brauzerda kanalingizni tanlab, ruxsat bering. Tamom — statistika avtomatik yig'iladi."],
-  instagram: ["Instagram hisobingizni Business yoki Creator turiga o'tkazing va Facebook sahifangizga bog'lang.", "developers.facebook.com da ilova oching; App ID va App Secret ni .env fayliga yozing.", "Graph API Explorer'da kerakli ruxsatlar bilan token oling.", ["Terminalda: ", "code:.venv/bin/python -m socialauto instagram-connect", " — tokenni joylang."]],
+  instagram: ["Instagram hisobingizni Business yoki Creator turiga o'tkazing va Facebook sahifangizga bog'lang.", "developers.facebook.com da ilova oching; App ID va App Secret ni .env fayliga yozing.", "Graph API Explorer'da kerakli ruxsatlar bilan token oling.", ["Terminalda: ", "code:.venv/bin/python -m socialauto instagram-connect", " — tokenni qo'ying."]],
 };
 function connectCard(p, connected) {
   const steps = h("ol", { class: "steps" }, CONNECT_STEPS[p].map((st) => h("li", {}, (Array.isArray(st) ? st : [st]).map((part) => part.startsWith("code:") ? h("code", { text: part.slice(5) }) : part))));
@@ -565,7 +565,7 @@ async function renderVideo(key) {
   const retBox = h("div");
   const body = h("div", {}, h("a", { class: "back", href: "#/videos" }, icon("left"), "Videolar"),
     h("div", { class: "detail-head" }, h("div", { class: "card" }, thumbImg(v.thumb, "thumb big")),
-      h("div", { class: "card" }, h("h2", { text: v.title }), h("p", { class: "hint" }, `Joylangan: ${postedLabel(v.posted_at) || "—"}`, v.duration ? ` · ${Math.round(v.duration)} soniya` : ""),
+      h("div", { class: "card" }, h("h2", { text: v.title }), h("p", { class: "hint" }, `Chiqqan vaqti: ${postedLabel(v.posted_at) || "—"}`, v.duration ? ` · ${Math.round(v.duration)} soniya` : ""),
         h("div", { class: "side-by-side" }, col("youtube"), col("instagram")))),
     h("div", { class: "grid halves section-gap" },
       h("div", { class: "card" }, h("h2", { text: "Ko'rishlar tarixi" }), h("p", { class: "hint", text: "Har kungi yig'ilgan jami ko'rishlar." }), histBox),
@@ -615,8 +615,8 @@ async function renderInsights() {
   }) : h("div", { class: "chart-empty", text: "Eng yaxshi videolar statistikasi yig'ilgach shu yerda bo'ladi." }));
   const body = h("div", {}, banners(st),
     h("div", { class: "grid halves" },
-      h("div", { class: "card" }, h("h2", { text: "Eng yaxshi joylash vaqti" }), h("p", { class: "hint", text: best ? `Eng ko'p ko'rilgan videolar soat ${best} atrofida joylangan (Toshkent vaqti). Ustunlar — shu soatda joylangan videolarning o'rtacha ko'rishi.` : "Bir necha video joylangach, qaysi soat yaxshiroq ishlashi shu yerda ko'rinadi." }), hoursBox),
-      h("div", { class: "card" }, h("h2", { text: "Hafta kunlari bo'yicha" }), h("p", { class: "hint", text: "Har kuni joylangan videolarning o'rtacha ko'rishi." }), daysBox)),
+      h("div", { class: "card" }, h("h2", { text: "Eng yaxshi chiqish vaqti" }), h("p", { class: "hint", text: best ? `Eng ko'p ko'rilgan videolar soat ${best} atrofida chiqqan (Toshkent vaqti). Ustunlar — shu soatda chiqqan videolarning o'rtacha ko'rishi.` : "Bir necha video chiqqach, qaysi soat yaxshiroq ishlashi shu yerda ko'rinadi." }), hoursBox),
+      h("div", { class: "card" }, h("h2", { text: "Hafta kunlari bo'yicha" }), h("p", { class: "hint", text: "Har kuni chiqqan videolarning o'rtacha ko'rishi." }), daysBox)),
     h("div", { class: "grid two section-gap" }, h("div", { class: "card" }, h("h2", { text: "Eng ko'p ko'rilgan videolar" }), h("p", { class: "hint", text: "Ikkala platformadagi jami ko'rish bo'yicha." }), top), comparisonCard(ins.comparison, days)));
   shell("insights", "Tahlil", "Nima yaxshi ishlayapti", [updatedNode(st), DateRange({ range: state.range, onChange: (r) => { state.range = r; localStorage.setItem("sa_range", JSON.stringify(r)); renderInsights(); } })], body);
   barChart(hoursBox, bt.hours.map((x) => ({ label: `Soat ${String(x.hour).padStart(2, "0")}:00`, short: String(x.hour).padStart(2, "0"), value: x.avg_views, sub: `${x.videos} ta video` })), { label: "Soatlar bo'yicha" });
@@ -626,25 +626,13 @@ async function renderInsights() {
 // ---------------------------------------------------------------- pipeline
 async function renderPipeline() {
   const data = await api("/api/pipeline");
-  if (data.flow === "owner_reel") return renderReelBoard(data);
-  const st = state.status || (await api("/api/status"));
-  const board = h("div", { class: "board" }, data.columns.map((c) => h("section", { class: `col ${c.key}`, "aria-label": c.label },
-    h("h3", {}, h("span", {}, c.key === "voice" ? "🎙 " : "", c.label), h("span", { class: "count", text: String(c.items.length) })),
-    c.items.length ? c.items.map((it) => h("article", { class: "pcard" }, it.thumb ? thumbImg(it.thumb) : null, h("div", { class: "ttl", text: it.title }),
-      h("div", { class: "meta" }, h("span", { class: "tag", text: it.status }), it.slot ? h("span", { text: `🕖 ${it.slot}` }) : null, it.origin_voice ? h("span", { class: "tag", text: "ovozdan" }) : null),
-      it.posts.length ? h("div", { class: "meta" }, it.posts.map((p) => {
-        const label = `${PF[p.platform].name}: ${p.state === "published" ? (p.dry_run ? "sinov ✓" : "joylandi") : p.state === "failed" ? "xato" : p.state === "scheduled" ? "rejalangan" : "navbatda"}`;
-        const cls = p.state === "published" ? "ok" : p.state === "failed" ? "err" : "warn";
-        return p.link ? h("a", { class: `tag ${cls}`, href: p.link, target: "_blank", rel: "noopener noreferrer", text: label }) : h("span", { class: `tag ${cls}`, text: label });
-      })) : null))
-      : h("div", { class: "col-empty", text: c.key === "voice" ? "Ovoz kutayotgan video yo'q" : "Bo'sh" }))));
-  shell("pipeline", "Jarayon", "Tasdiq kutayotgan, tayyorlanayotgan, rejalangan va joylangan videolar", [updatedNode(st)], h("div", {}, data.dry_run ? banners({ ...st, dry_run: true }) : banners(st), board));
+  return renderReelBoard(data);
 }
 
 // ---------------------------------------------------------------- the owner's reel flow
 const STAGE_HINT = { research: "Bot tadqiqot qiladi · Siz mavzu tanlaysiz", script: "Bot yozadi · Siz tahrirlaysiz va ovoz yuborasiz",
   broll: "Bot haqiqiy video va rasmlarni yig'adi", edit: "Bot montaj qiladi · Siz ko'rib chiqasiz",
-  publish: "Siz muqova yuborasiz · Bot GitHub va Buffer · Siz Buffer'da tasdiqlaysiz", live: "Bot efirni kuzatadi · Siz story joylaysiz" };
+  publish: "Siz muqova tayyorlaysiz · Bot GitHub va Buffer qoralamalari · Siz Buffer'da tasdiqlab rejalashtirasiz", live: "Bot efirni kuzatadi · Siz storyni o'zingiz joylaysiz" };
 function whoBadge(who) { return h("span", { class: `who ${who === "Siz" ? "you" : "bot"}`, text: who === "Siz" ? "Siz" : "Bot" }); }
 async function renderReelBoard(data) {
   const st = state.status || (await api("/api/status"));
@@ -657,13 +645,13 @@ async function renderReelBoard(data) {
         h("div", { class: "meta" }, it.slot ? h("span", { text: `🗓 ${it.slot}` }) : null, it.origin_voice ? h("span", { class: "tag", text: "ovozdan" }) : null));
       return card;
     }) : h("div", { class: "col-empty", text: "Bo'sh" }))));
-  shell("pipeline", "Jarayon", "Reel bosqichlari: kim nima qiladi — «Siz» yoki «Bot»", [updatedNode(st)], h("div", {}, banners({ ...st, dry_run: data.dry_run }), board));
+  shell("pipeline", "Jarayon", "Reel bosqichlari: kim nima qiladi — «Siz» yoki «Bot». Bot faqat qoralama tayyorlaydi.", [updatedNode(st)], h("div", {}, banners({ ...st, dry_run: data.dry_run }), board));
 }
 
 async function renderReel(key) {
   let r;
   try { r = await api(`/api/reels/${encodeURIComponent(key)}`); } catch (e) { if (e.status === 404) { location.hash = "#/pipeline"; return; } throw e; }
-  const stages = [["research", "Tadqiqot"], ["script", "Ssenariy"], ["broll", "B-roll"], ["edit", "Montaj"], ["publish", "Joylash"], ["live", "Efir"]];
+  const stages = [["research", "Tadqiqot"], ["script", "Ssenariy"], ["broll", "B-roll"], ["edit", "Montaj"], ["publish", "Buffer"], ["live", "Efir"]];
   const cur = stages.findIndex((s) => s[0] === r.stage_key);
   const stepper = h("ol", { class: "stepper" }, stages.map(([k, label], i) => h("li", { class: i < cur ? "done" : i === cur ? "now" : "" }, h("span", { class: "n", text: String(i + 1) }), h("span", { text: label }))));
   const head = h("div", { class: "card" }, h("div", { class: "card-head" }, h("div", {}, h("h2", { text: r.title }),
@@ -700,9 +688,10 @@ async function renderReel(key) {
   const pub = [];
   if (r.versions.length) pub.push(h("div", {}, h("span", { text: "Versiyalar" }), h("b", { text: r.versions.map((v) => `v${v.n}`).join(", ") })));
   pub.push(h("div", {}, h("span", { text: "GitHub" }), h("b", { text: r.git || "hali emas" })));
-  pub.push(h("div", {}, h("span", { text: "Buffer qoralamalari" }), h("b", { text: r.drafts.length ? r.drafts.join(", ") + (r.dry_run ? " (sinov)" : "") : "hali yo'q" })));
+  pub.push(h("div", {}, h("span", { text: "Buffer qoralamalari" }), h("b", { text: r.drafts.length ? `${r.drafts.join(", ")} — tasdiqlab rejalashtirish sizda` + (r.dry_run ? " (sinov)" : "") : "hali yo'q" })));
+  pub.push(h("div", {}, h("span", { text: "Muqova" }), h("b", { text: r.cover ? "sizning muqovangiz" : "kutilmoqda (siz tayyorlaysiz)" })));
   pub.push(h("div", {}, h("span", { text: "Efir" }), r.live ? h("a", { href: r.live, target: "_blank", rel: "noopener noreferrer", text: "reelni ochish" }) : h("b", { text: "hali chiqmagan" })));
-  cards.push(h("div", { class: "card" }, h("h2", { text: "Joylash" }), h("div", { class: "kv" }, pub)));
+  cards.push(h("div", { class: "card" }, h("h2", { text: "GitHub va Buffer" }), h("p", { class: "hint", text: "Bot faqat qoralama tayyorlaydi — hech narsani o'zi joylamaydi yoki rejalashtirmaydi." }), h("div", { class: "kv" }, pub)));
   if (r.fixes.length) cards.push(h("div", { class: "card" }, h("h2", { text: "Sizning tuzatishlaringiz" }), h("ul", { class: "never" }, r.fixes.map((f) => h("li", {}, h("span", { text: "✏️" }), h("div", { text: f }))))));
   const body = h("div", {}, h("a", { class: "back", href: "#/pipeline" }, icon("left"), "Jarayon"), h("div", { class: "reel-grid" }, cards));
   shell("pipeline", "Reel", null, [], body);
