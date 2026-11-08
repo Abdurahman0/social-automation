@@ -5,7 +5,9 @@ Terminal buyruqlari `~/Desktop/social-automation` papkasida yoziladi.
 
 ---
 
-## 1. Yangi Telegram bot tokeni (5 daqiqa)
+## 1. Yangi Telegram bot tokeni (5 daqiqa) — ⚠️ hali bajarilmagan
+> 8-noyabr holatiga `.env` da `TELEGRAM_BOT_TOKEN` va `TELEGRAM_ALLOWED_USER_IDS` bo'sh (fayl saqlanmagan bo'lishi mumkin). Sayt allaqachon ishlayapti; bot token kiritilgach yoqiladi.
+
 1. Telegram'da **@BotFather** ni oching → `/newbot` yozing.
 2. Bot nomini yozing (masalan `Social Automation`), keyin username (masalan `my_social_auto_bot`).
 3. BotFather bergan tokenni nusxalang (`123456:ABC...` ko'rinishida). **YouTube botining tokenini ishlatmang.**
@@ -21,7 +23,7 @@ Terminal buyruqlari `~/Desktop/social-automation` papkasida yoziladi.
 ```
 scripts/install_services.sh
 ```
-Bu ikki xizmatni yoqadi: `social-automation` (bot) va `social-automation-web` (sayt). Kompyuter qayta yonganda o'zi ishga tushadi.
+Bu ikki xizmatni yoqadi: `social-automation` (bot) va `social-automation-web` (sayt). Sayt allaqachon yoqilgan; token bo'sh bo'lsa, skript faqat saytni yoqadi. Kompyuter qayta yonganda o'zi ishga tushadi.
 Tekshirish: `.venv/bin/python -m socialauto check`
 
 ## 3. Dashboard paroli

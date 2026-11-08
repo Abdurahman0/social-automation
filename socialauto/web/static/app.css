@@ -433,3 +433,4 @@ code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px
 .short-hash { font-family: ui-monospace, Menlo, monospace; opacity: .7; }
 @media (max-width: 900px) { .repo-grid { grid-template-columns: minmax(0, 1fr); } .bottom-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .bottom-nav a { font-size: 10px; } }
+.card h2.section-gap { margin-top: 22px; }

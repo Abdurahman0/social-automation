@@ -64,8 +64,10 @@ def pretty_name(slug: str) -> str:
 
 def _unquote(v: str) -> str:
     v = v.strip()
-    if len(v) >= 2 and v[0] == v[-1] and v[0] in "'\"":
-        v = v[1:-1]
+    if len(v) >= 2 and v[0] == v[-1] == '"':
+        return v[1:-1].replace('\\"', '"').replace("\\\\", "\\")
+    if len(v) >= 2 and v[0] == v[-1] == "'":
+        return v[1:-1].replace("''", "'")
     return v
 
 
@@ -217,10 +219,10 @@ def pipeline_skills() -> tuple[set[str], str]:
     from ..config import ClaudeConfig
     cmd = ClaudeClient(ClaudeConfig(), Path("."))._base_command()
     if "--safe-mode" in cmd:
-        return set(), ("Bot ishida hech qaysi ko'nikma ishlatilmaydi: Claude chaqiruvlari xavfsiz rejimda "
+        return set(), ("hech qaysi ko'nikma ishlatilmaydi. Claude chaqiruvlari xavfsiz rejimda "
                        "(--safe-mode) ishlaydi, ko'nikma va plaginlar yuklanmaydi. Bu ataylab qilingan — bot har safar "
                        "bir xil, oldindan aytib bo'ladigan tarzda ishlaydi.")
-    return set(), "Bot ishida ko'nikmalar aniqlanmadi."
+    return set(), "ko'nikmalar aniqlanmadi."
 
 
 def cached_scan(claude_dir: Path, project_dir: Path) -> dict:

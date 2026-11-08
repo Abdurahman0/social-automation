@@ -32,7 +32,8 @@ from socialauto.config import load_settings  # noqa: E402
 
 PROOF = ROOT / "proof"
 DEVICES = {"phone": (390, 844), "tablet": (820, 1180), "desktop": (1440, 900)}
-PAGES = {"overview": "#/", "videos": "#/videos", "insights": "#/insights", "pipeline": "#/pipeline"}
+PAGES = {"overview": "#/", "videos": "#/videos", "insights": "#/insights", "pipeline": "#/pipeline", "skills": "#/skills",
+         "repo": "#/repo"}
 PASSWORD = "layout-check-password"
 
 CHECK_JS = r"""() => {
@@ -56,7 +57,8 @@ CHECK_JS = r"""() => {
   const lum = (c) => { const m = c.match(/\d+(\.\d+)?/g).map(Number); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
   out.lowContrast = [];
   const bodyBg = getComputedStyle(document.body).backgroundColor;
-  if (lum(bodyBg) > 0.2) out.lowContrast.push('page background ' + bodyBg);
+  const light = document.documentElement.dataset.theme === 'light';
+  if (light ? lum(bodyBg) < 0.6 : lum(bodyBg) > 0.2) out.lowContrast.push('page background does not match the theme: ' + bodyBg);
   for (const el of document.querySelectorAll('h1, h2, h3, .value, .vtitle, .banner b, td, .btn')) {
     let bg = null, n = el;
     while (n && n !== document.documentElement) { const c = getComputedStyle(n).backgroundColor; if (!c.startsWith('rgba(0, 0, 0, 0)') && c !== 'transparent') { bg = c; break; } n = n.parentElement; }
@@ -78,11 +80,12 @@ def free_port() -> int:
 
 
 def start_server(settings, db=None, collector=None, clock=None) -> str:
+    """The dashboard for `settings`; the Skills and GitHub pages always show this real repo and ~/.claude."""
     import uvicorn
 
     from socialauto.web.server import create_app
     port = free_port()
-    app = create_app(settings, db, collector, clock)
+    app = create_app(settings, db, collector, clock, repo_dir=ROOT)
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
     threading.Thread(target=server.run, daemon=True).start()
     for _ in range(100):
@@ -172,14 +175,15 @@ def seed_fixture(settings) -> None:
         app.store.add_script(vid, {"title": title, "topic": title})
 
 
-def shoot(base: str, out_dir: Path, report: dict, tag: str) -> None:
+def shoot(base: str, out_dir: Path, report: dict, tag: str, scheme: str = "dark") -> None:
     from playwright.sync_api import sync_playwright
     out_dir.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome", headless=True, args=["--disable-gpu", "--no-sandbox"])
         for device, (w, h) in DEVICES.items():
             ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=2 if device == "phone" else 1,
-                                      is_mobile=device == "phone", has_touch=device != "desktop")
+                                      is_mobile=device == "phone", has_touch=device != "desktop", color_scheme=scheme)
+            sfx = "" if scheme == "dark" else "_light"
             page = ctx.new_page()
             errors = []
             page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -187,7 +191,7 @@ def shoot(base: str, out_dir: Path, report: dict, tag: str) -> None:
             page.goto(base + "/")
             page.wait_for_selector("#pw")
             if device == "desktop":
-                page.screenshot(path=str(out_dir / f"login_{device}.png"))
+                page.screenshot(path=str(out_dir / f"login_{device}{sfx}.png"))
             page.fill("#pw", PASSWORD)
             page.click("button[type=submit]")
             page.wait_for_selector(".shell")
@@ -199,9 +203,19 @@ def shoot(base: str, out_dir: Path, report: dict, tag: str) -> None:
                 result["console_errors"] = list(errors)
                 errors.clear()
                 result["ok"] = result["docWidth"] <= result["viewport"] and not result["offenders"] and not result["overlaps"] and not result["console_errors"] and not result["lowContrast"]
-                report[f"{tag}/{name}/{device}"] = result
-                page.screenshot(path=str(out_dir / f"{name}_{device}.png"), full_page=True)
-            if tag == "layout-test":
+                report[f"{tag}/{scheme}/{name}/{device}"] = result
+                page.screenshot(path=str(out_dir / f"{name}_{device}{sfx}.png"), full_page=True)
+                if name == "skills":              # an opened skill card
+                    page.locator(".skill").first.click()
+                    page.wait_for_timeout(200)
+                    page.screenshot(path=str(out_dir / f"skills-open_{device}{sfx}.png"))
+                if name == "repo":                # an expanded file category
+                    btn = page.locator(".cat-btn")
+                    if btn.count():
+                        btn.first.click()
+                        page.wait_for_timeout(200)
+                        page.screenshot(path=str(out_dir / f"repo-files_{device}{sfx}.png"), full_page=True)
+            if tag == "layout-test" and scheme == "dark":
                 # interactions: open the handmade date picker, the custom select, a video detail page, chart hover
                 page.goto(base + "/#/")
                 page.wait_for_selector(".shell")
@@ -229,7 +243,7 @@ def shoot(base: str, out_dir: Path, report: dict, tag: str) -> None:
                 r = page.evaluate(CHECK_JS)
                 r["console_errors"] = list(errors)
                 r["ok"] = r["docWidth"] <= r["viewport"] and not r["offenders"] and not r["overlaps"] and not r["console_errors"] and not r["lowContrast"]
-                report[f"{tag}/video-detail/{device}"] = r
+                report[f"{tag}/{scheme}/video-detail/{device}"] = r
                 page.screenshot(path=str(out_dir / f"video-detail_{device}.png"), full_page=True)
             ctx.close()
         browser.close()
@@ -241,7 +255,9 @@ def main() -> int:
     demo = ROOT / "work" / "demo"
     settings = load_settings(demo / "config.toml", ROOT / ".env", root=demo)
     settings = replace(settings, dashboard_password=PASSWORD)
-    shoot(start_server(settings), PROOF / "dashboard", report, "real")
+    base = start_server(settings)
+    for scheme in ("dark", "light"):
+        shoot(base, PROOF / "dashboard", report, "real", scheme)
     # 2. layout test with fixture numbers in a temporary database
     with tempfile.TemporaryDirectory() as tmp:
         troot = Path(tmp)
@@ -251,7 +267,9 @@ def main() -> int:
         s2 = replace(load_settings(troot / "config.toml", troot / "none.env", root=troot), dashboard_password=PASSWORD)
         seed_fixture(s2)
         fixed = lambda: datetime(2026, 11, 8, 12, tzinfo=timezone.utc)   # noqa: E731
-        shoot(start_server(s2, clock=fixed), PROOF / "layout-test", report, "layout-test")
+        base2 = start_server(s2, clock=fixed)
+        for scheme in ("dark", "light"):
+            shoot(base2, PROOF / "layout-test", report, "layout-test", scheme)
     chat = PROOF / "telegram_chat.html"
     if chat.exists():                       # the demo's recorded Telegram messages, rendered like the app
         from playwright.sync_api import sync_playwright

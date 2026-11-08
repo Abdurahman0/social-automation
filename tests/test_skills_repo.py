@@ -80,6 +80,13 @@ def test_used_badge_follows_the_pipeline(claude_home, project):
     assert [s["slug"] for s in data["skills"] if s["used"]] == ["caveman"] and data["used_count"] == 1
 
 
+def test_quoted_descriptions_are_unescaped(tmp_path):
+    write(tmp_path / ".claude" / "skills" / "b" / "SKILL.md",
+          '---\nname: b\ndescription: "Called \\"your own browser\\" too."\n---\n')
+    s = skills_mod.scan(tmp_path / ".claude", tmp_path)["skills"][0]
+    assert s["description"] == 'Called "your own browser" too.'
+
+
 def test_empty_and_missing_sources(tmp_path):
     data = skills_mod.scan(tmp_path / "nothing", tmp_path / "noproject")
     assert data == {"skills": [], "groups": [], "total": 0, "used_count": 0}
