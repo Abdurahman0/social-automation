@@ -47,7 +47,7 @@ def script_prompt(topic: dict, insight: str, wps: float) -> str:
             "- Exactly 8 parts in this order: hook, lead, body1, loop1, body2, loop2, body3, cta. loop1/loop2 are short "
             "open loops (a question or a promise that keeps people watching).\n"
             f"- 45-60 seconds spoken: {int(45 * wps)}-{int(60 * wps)} words in total.\n"
-            "- The answer or the strongest number is said in the FIRST sentence (first 5 seconds). key_fact = that number "
+            "- The answer or the strongest number is said in the FIRST sentence (first 5 seconds), written in DIGITS. key_fact = that number "
             "exactly as written in the hook.\n"
             "- After every technical term add a plain explanation starting with \"ya'ni\" (the double tap). List those "
             "terms in `terms`.\n"
@@ -78,7 +78,8 @@ class ReelWriter:
         ids = safe_record(self.lessons, "script", found)
         fixed = self.claude.generate_json(f"{task}-fix", prompt + "\n\nYour previous draft broke these rules; fix them "
                                           "and keep everything else:\n" + "\n".join(f"- {p}" for p in found) +
-                                          "\nPrevious draft parts:\n" + "\n".join(f"{p['part']}: {p['text']}" for p in draft["parts"]),
+                                          "\n(For the first-5-seconds rule: write the key number in DIGITS inside the first sentence, e.g. \"1,7 million\", "
+                                          "and copy exactly that into key_fact.)\nPrevious draft parts:\n" + "\n".join(f"{p['part']}: {p['text']}" for p in draft["parts"]),
                                           script_mod.SCHEMA, system(self.niche, self.language))
         again = script_mod.problems(fixed, self.wps)
         if again:

@@ -84,9 +84,10 @@ def problems(script: dict, wps: float = WORDS_PER_SECOND, min_s: float = MIN_SEC
     if not key:
         out.append("key_fact (the answer / strongest number) is missing")
     else:
-        numbers = re.findall(r"\d+(?:[.,]\d+)?", key)
-        probe = numbers[0] if numbers else _norm(" ".join(words(key)[:3]))
-        if probe not in first:
+        numbers = [n.replace(",", ".") for n in re.findall(r"\d+(?:[.,]\d+)?", key)]
+        first_numbers = {n.replace(",", ".") for n in re.findall(r"\d+(?:[.,]\d+)?", first)}
+        heard = any(n in first_numbers for n in numbers) if numbers else _norm(" ".join(words(key)[:3])) in first
+        if not heard:
             out.append(f"the strongest fact ({key}) must be heard in the first {FIRST_SECONDS} seconds "
                        f"(the first {int(FIRST_SECONDS * wps)} words)")
     text = full_text(script)

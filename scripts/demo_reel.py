@@ -113,7 +113,11 @@ def main() -> int:
     rec.reply(msg)
 
     step("2. 8-part Uzbek script")
-    common.run_jobs(app)
+    from datetime import timedelta
+    for attempt in range(4):                          # a failed draft is retried later, as the scheduler does
+        common.run_jobs(app, now=app.clock() + timedelta(hours=2 * attempt))
+        if app.store.video(vid)["status"] != "drafting":
+            break
     asyncio.run(tg.deliver_outbox())
     script = app.store.script(vid)
     step(f"   '{script['title']}', ~{rs.estimated_seconds(script)}s, rule problems: {rs.problems(script)}")
