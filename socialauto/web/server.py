@@ -194,9 +194,20 @@ def create_app(settings: Settings, db: Database | None = None, collector: Collec
         return {"best_times": m.best_times(), "top": [public_video(r) for r in m.top_videos(5)],
                 "comparison": m.comparison(max(1, min(365, days)))}
 
+    def reel_key(video_id: int) -> str:
+        return media_key("reel", str(video_id))
+
+    def reel_video(key: str) -> dict | None:
+        for v in store.videos(limit=500):
+            if reel_key(v["id"]) == key:
+                return v
+        return None
+
     @app.get("/api/pipeline")
     def pipeline(request: Request) -> dict:
         authed(request)
+        if settings.flow == "owner_reel":
+            return reel_pipeline()
         cols = []
         rows = store.videos(limit=300)
         for key, label, statuses in PIPELINE_COLUMNS:
@@ -219,6 +230,93 @@ def create_app(settings: Settings, db: Database | None = None, collector: Collec
                 })
             cols.append({"key": key, "label": label, "items": items})
         return {"columns": cols, "dry_run": settings.dry_run}
+
+    def reel_pipeline() -> dict:
+        from ..reel.flow import STAGES, STATUS_STAGE, Reels
+        reels = Reels(db)
+        rows = store.videos(limit=300)
+        cols = []
+        for key, label in STAGES:
+            items = []
+            for v in rows:
+                stage = STATUS_STAGE.get(v["status"])
+                if not stage or stage[0] != key:
+                    continue
+                if v["status"] == "posted" and len([i for i in items if i["done"]]) >= 8:
+                    continue
+                r = reels.get(v["id"]) or {}
+                items.append({"key": reel_key(v["id"]), "title": v["title"] or "Yangi tadqiqot",
+                              "status": STATUS_UZ.get(v["status"], ""), "who": stage[1], "done": v["status"] == "posted",
+                              "version": r.get("version") or 0,
+                              "date": r.get("base", "")[:10] or None,
+                              "slot": slots.describe(settings.schedule, parse_iso(v["slot_at"])) if v["slot_at"] else None,
+                              "origin_voice": v["origin"] == "voice"})
+            cols.append({"key": key, "label": label, "items": items})
+        return {"flow": "owner_reel", "columns": cols, "dry_run": settings.dry_run}
+
+    @app.get("/api/reels/{key}")
+    def reel_detail(request: Request, key: str) -> dict:
+        authed(request)
+        from ..app import reel_places
+        from ..reel import broll as broll_mod, research as research_mod, script as script_mod
+        from ..reel.flow import STAGES, STATUS_STAGE, Reels
+        v = reel_video(key)
+        if not v:
+            raise HTTPException(status_code=404, detail="not_found")
+        r = Reels(db).get(v["id"]) or {}
+        places = reel_places(settings)
+        base = r.get("base", "")
+        work = places.work(base) if base else None
+        research = None
+        if r.get("research_file") and Path(r["research_file"]).exists():
+            research = research_mod.parse_markdown(Path(r["research_file"]).read_text(encoding="utf-8"))
+            for tp in research["topics"]:
+                for f in tp["facts"]:
+                    f["url"] = f["url"] if f["url"].startswith("http") else None
+        script = store.script(v["id"]) or {}
+        parts = [{"label": script_mod.PART_UZ.get(p["part"], p["part"]), "text": p["text"], "info": p.get("info")}
+                 for p in script.get("parts", [])] if "parts" in script else []
+        sources = [{"part": script_mod.PART_UZ.get(c.part, c.part), "kind": "video" if c.kind == "video" else "rasm",
+                    "provider": c.provider, "author": c.author, "license": c.license,
+                    "link": c.source_url if c.source_url.startswith("http") else None, "title": c.title}
+                   for c in (broll_mod.load_sources(work) if work else [])]
+        versions = []
+        for path in places.versions(base) if base else []:
+            n = int(path.stem.rsplit("_v", 1)[1])
+            versions.append({"n": n, "size_mb": round(path.stat().st_size / 1e6, 1)})
+        frames = []
+        n = r.get("version") or 0
+        if work and n and (work / f"frames_v{n}").is_dir():
+            for i, f in enumerate(sorted((work / f"frames_v{n}").glob("*.jpg"))):
+                frames.append({"label": script_mod.PART_UZ.get(f.stem.split("-", 1)[1], f.stem), "src": f"/media/reelframe/{key}/{n}/{i}"})
+        stage = STATUS_STAGE.get(v["status"], ("", ""))
+        names = {"instagram": "Instagram", "youtube": "YouTube", "linkedin": "LinkedIn"}
+        return {
+            "title": v["title"] or "Yangi tadqiqot", "status": STATUS_UZ.get(v["status"], ""), "who": stage[1],
+            "stage": dict(STAGES).get(stage[0], ""), "stage_key": stage[0], "name": base,
+            "slot": slots.describe(settings.schedule, parse_iso(v["slot_at"])) if v["slot_at"] else None,
+            "version": n, "versions": versions, "research": research, "topic_index": r.get("topic_index"),
+            "script": {"title": script.get("title"), "key_fact": script.get("key_fact"), "parts": parts},
+            "sources": sources, "checklist": r.get("checklist") or {}, "frames": frames,
+            "drafts": [names.get(k, k) for k in (r.get("drafts") or {})], "git": r.get("git_note"),
+            "live": r.get("live_link"), "story": bool(r.get("story_draft")), "fixes": r.get("fix_notes") or [],
+            "dry_run": settings.dry_run,
+        }
+
+    @app.get("/media/reelframe/{key}/{version}/{index}")
+    def reel_frame(request: Request, key: str, version: int, index: int):
+        authed(request)
+        from ..app import reel_places
+        from ..reel.flow import Reels
+        v = reel_video(key)
+        r = Reels(db).get(v["id"]) if v else None
+        if not r:
+            raise HTTPException(status_code=404, detail="not_found")
+        folder = reel_places(settings).work(r["base"]) / f"frames_v{int(version)}"
+        files = sorted(folder.glob("*.jpg")) if folder.is_dir() else []
+        if not 0 <= index < len(files):
+            raise HTTPException(status_code=404, detail="not_found")
+        return FileResponse(files[index], media_type="image/jpeg", headers={"Cache-Control": "private, max-age=600"})
 
     @app.post("/api/refresh")
     def refresh(request: Request) -> dict:

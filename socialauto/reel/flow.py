@@ -331,7 +331,8 @@ class ReelWorkflow(Workflow):
         al = align([pt["text"] for pt in script["parts"]], pv.words, pv.duration)
         self.store.update_voice(p["voice_id"], coverage=al.coverage)
         cmp = voice_mod.Comparison(al.coverage, al.skipped)
-        problems = voice_mod.voice_problems(cmp, pv.duration, script_mod.MAX_SECONDS + 1, self.settings.voice.min_coverage)
+        problems = voice_mod.voice_problems(cmp, pv.duration, script_mod.MAX_SECONDS + 1, self.settings.voice.min_coverage,
+                                            min_seconds=script_mod.MIN_SECONDS - 5)
         if problems:
             safe_record(self.lessons, "voice", problems)
             self.store.update_voice(p["voice_id"], status="mismatch", problems=pv.level_problems + problems)
@@ -531,6 +532,20 @@ class ReelWorkflow(Workflow):
         self.store.set_status(video["id"], BUFFER_PENDING)
         self.reels.upsert(video["id"], step="buffer")
         self.outbox.add("buffer_ready", video_id=video["id"])
+
+    def fix_from_voice(self, voice_id: int, video_id: int) -> Result:
+        """A voice note with fixes for the finished reel: transcribed, then handled like a typed fix note."""
+        approval = self.store.pending_approval(video_id, "video")
+        if not approval:
+            return Result(False, "Bu video uchun tuzatish endi kerak emas.")
+        self.store.update_voice(voice_id, video_id=video_id, status="received")
+        try:
+            pv = self._process(voice_id)
+        except voice_mod.VoiceError as exc:
+            return Result(False, f"Ovozli izohni tushunib bo'lmadi ({exc}). Matn bilan yozib yuboring.")
+        self.store.update_voice(voice_id, status="fix_note")
+        res = self.video_decision(approval["id"], "edit", pv.transcript)
+        return Result(res.ok, res.message + f"\n🗒 Izohingiz: «{pv.transcript[:300]}»" if res.ok else res.message)
 
     def claude_for_captions(self):
         return self.reel_writer.claude

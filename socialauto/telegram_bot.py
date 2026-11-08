@@ -41,12 +41,15 @@ log = logging.getLogger(__name__)
 MAX_CHUNK = 3900
 CAPTION_MAX = 1024
 SENT_KINDS = {"script_approval", "voice_request", "voice_reminder", "voice_check", "voice_unusable", "video_approval",
-              "published", "owner_action", "limit"}
+              "published", "owner_action", "limit", "topic_choice", "cover_request", "buffer_ready", "story_ready"}
 AWAIT_EDIT = "await_edit:{}"
 AWAIT_REJECT = "await_reject:{}"
 BUTTON_RE = re.compile(r"^(s|v|c):([a-z]):([0-9a-f]{10})$")
 VOICE_TO_RE = re.compile(r"^vo:(\d+):(\d+)$")
 VOICE_NEW_RE = re.compile(r"^vn:(\d+)$")
+VOICE_FIX_RE = re.compile(r"^vf:(\d+):(\d+)$")
+TOPIC_RE = re.compile(r"^t:(\d+|m):([0-9a-f]{10})$")
+STORY_RE = re.compile(r"^st:(\d+)$")
 POST_RETRY_RE = re.compile(r"^pr:(\d+)$")
 PLATFORM_UZ = {"youtube": "YouTube", "instagram": "Instagram"}
 
@@ -67,6 +70,22 @@ Buyruqlar:
 /usage — Claude sarfi
 /pause, /resume — avtomatik ishni to'xtatish / davom ettirish
 /cancel — matn kiritishni bekor qilish"""
+
+HELP_REEL = """🎬 Social Automation — suv va oqova suv haqida reels
+
+Siz qiladigan ishlar (har biri bitta xabar va tugmalar bilan keladi):
+1) 🔎 Mavzuni tanlaysiz — bot tadqiqot qilib, 3–5 ta mavzu taklif qiladi.
+2) 📝 Ssenariyni tahrirlaysiz yoki tasdiqlaysiz (8 qism, o'zbekcha).
+3) 🎙 Matnni o'qib, ovozni yuborasiz.
+4) 🎬 Videoni ko'rasiz: tuzatish (matn yoki ovozli xabar) yoki ✅ tasdiqlash.
+5) 🖼 Muqovani yuborasiz → bot GitHub'ga va Buffer qoralamalariga tayyorlaydi → 👉 Buffer'da tasdiqlaysiz.
+6) 📱 Reel efirga chiqqach — storyni joylaysiz.
+
+Buyruqlar:
+/new [mavzu] — yangi tadqiqot (mavzu ixtiyoriy)
+/queue — navbat · /status — holat · /stats — statistika
+/lessons — o'rganilgan xatolar · /usage — Claude sarfi
+/pause, /resume · /cancel — matn kiritishni bekor qilish"""
 
 RECORD_TIPS = ["Jim xonada yozing (eshik-deraza yopiq, konditsioner/TV o'chiq).",
                "Telefonni og'izdan 15–20 sm uzoqlikda tuting.",
@@ -138,6 +157,83 @@ def script_message(script: dict, slot: str | None, dry_run: bool, feedback: str 
     parts.append("\n📜 <b>To'liq matn</b>" + (" (siz aytgan so'zlar)" if from_voice else " (videoda aytiladigan so'zlar)"))
     parts += [f"{i}. {e(s['narration'])}" for i, s in enumerate(script["scenes"], start=1)]
     return "\n".join(parts)
+
+
+def topic_message(topics: list[dict], insight: str, dry_run: bool) -> str:
+    lines = ["🔎 <b>Yangi mavzular tayyor</b>" + (" · 🧪 sinov rejimi" if dry_run else ""),
+             f"\n📊 <i>{e(insight)}</i>" if insight else ""]
+    for i, tp in enumerate(topics, start=1):
+        sources = ", ".join(dict.fromkeys(f["source"] for f in tp.get("facts", [])))
+        lines += [f"\n<b>{i}. {e(tp['title'])}</b>", f"• {e(tp.get('angle', ''))}",
+                  f"• <b>Nega hozir:</b> {e(tp.get('why_now', ''))}",
+                  f"• <b>Birinchi 5 soniya:</b> {e(tp.get('hook_idea', ''))}",
+                  f"• <b>Manbalar:</b> {e(sources)}"]
+    lines.append("\nQaysi mavzuda video qilamiz?")
+    return "\n".join(x for x in lines if x)
+
+
+def topic_keyboard(topics: list[dict], token: str) -> InlineKeyboardMarkup:
+    rows = [[InlineKeyboardButton(f"{i + 1}. {tp['title'][:48]}", callback_data=f"t:{i}:{token}")]
+            for i, tp in enumerate(topics)]
+    rows.append([InlineKeyboardButton("🔎 Boshqa mavzular", callback_data=f"t:m:{token}")])
+    return InlineKeyboardMarkup(rows)
+
+
+def reel_script_message(script: dict, slot: str | None, dry_run: bool, wps: float, from_voice: bool = False) -> str:
+    from .reel import script as rs
+    tags = " ".join(f"#{t.lstrip('#')}" for t in script.get("hashtags", []))
+    sources = ", ".join(s["name"] for s in script.get("sources", []))
+    head = "🎙 <b>Ovozingizdan reel rejasi</b>" if from_voice else "📝 <b>Reel ssenariysi</b>"
+    parts = [head + (" · 🧪 sinov rejimi" if dry_run else ""), f"\n<b>{e(script['title'])}</b>",
+             "\n📌 <b>Bu video nima haqida</b>",
+             f"• <b>Mavzu:</b> {e(script.get('topic', ''))}",
+             f"• <b>Birinchi 5 soniyadagi fakt:</b> {e(script.get('key_fact', ''))}",
+             f"• <b>Uzunligi:</b> ~{seconds_uz(rs.estimated_seconds(script, wps))}",
+             f"• <b>Ekrandagi sarlavha:</b> {e(script['title'])}",
+             f"• <b>Heshteglar:</b> {e(tags)}"]
+    if slot:
+        parts.append(f"• <b>Chiqish sanasi:</b> {e(slot)} (Toshkent)")
+    if sources:
+        parts.append(f"• <b>Manbalar:</b> {e(sources)}")
+    parts.append("\n📜 <b>To'liq matn (8 qism)</b>")
+    for p in script["parts"]:
+        parts.append(f"<b>{e(rs.PART_UZ.get(p['part'], p['part']))}:</b> {e(p['text'])}")
+    parts.append("\n✏️ Tahrirlash: izoh yozing yoki butun matnni o'zgartirib, to'liq joylang.")
+    return "\n".join(parts)
+
+
+def reel_video_keyboard(token: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("✅ Tasdiqlash", callback_data=f"v:a:{token}")],
+        [InlineKeyboardButton("✏️ Tuzatish (matn yoki ovoz)", callback_data=f"v:e:{token}"),
+         InlineKeyboardButton("🔄 Yangi B-roll", callback_data=f"v:g:{token}")],
+        [InlineKeyboardButton("❌ Rad etish", callback_data=f"v:r:{token}")],
+    ])
+
+
+def reel_video_caption(title: str, version: int, duration: float, report: dict, dry_run: bool) -> str:
+    checks = (report.get("before", {}).get("checks") or []) + (report.get("after", {}).get("checks") or [])
+    ok = sum(1 for c in checks if c["ok"])
+    text = (f"🎬 <b>v{version} tayyor — ko'rib chiqing</b>" + (" · 🧪 sinov rejimi" if dry_run else "") +
+            f"\n\n<b>{e(title)}</b>\n⏱ {duration:.0f} soniya · ✅ tekshiruv: {ok}/{len(checks)}\n\n"
+            "Hammasi yaxshi bo'lsa — ✅ Tasdiqlash (keyin muqovani so'rayman). Tuzatish kerak bo'lsa — ✏️ ni bosib, "
+            "matn yoki ovozli xabar yuboring: keyingi versiya tayyorlanadi.")
+    return text[:CAPTION_MAX]
+
+
+def buffer_message(title: str, reel: dict, dry_run: bool) -> str:
+    drafts = reel.get("drafts") or {}
+    names = {"instagram": "Instagram (Reels)", "youtube": "YouTube (Shorts)", "linkedin": "LinkedIn"}
+    lines = [f"📤 <b>«{e(title)}» tayyor</b>", f"• GitHub: {e(reel.get('git_note') or '—')}"]
+    if drafts:
+        lines.append("• Buffer qoralamalari: " + ", ".join(names.get(k, k) for k in drafts) +
+                     (" (🧪 sinov rejimi: Buffer'ga yuborilmadi, faqat yozib qo'yildi)" if dry_run else ""))
+        lines.append("\n👉 <b>Buffer'da tasdiqlang</b>: qoralamalarni ochib, vaqtini belgilang — bot hech narsani o'zi "
+                     "joylamaydi.\nhttps://publish.buffer.com")
+    else:
+        lines.append("• Buffer ulanmagan — qoralamalar yaratilmadi (docs/OWNER_TODO.md).")
+    lines.append("Reel efirga chiqqach, story uchun rasm va havolani yuboraman.")
+    return "\n".join(lines)
 
 
 def script_keyboard(token: str) -> InlineKeyboardMarkup:
@@ -304,7 +400,7 @@ class TelegramBot:
                          ("usage", self.cmd_usage), ("cancel", self.cmd_cancel)]:
             application.add_handler(CommandHandler(name, fn))
         application.add_handler(CallbackQueryHandler(self.on_button))
-        media = filters.VOICE | filters.AUDIO | filters.Document.ALL | filters.VIDEO_NOTE | filters.VIDEO
+        media = filters.VOICE | filters.AUDIO | filters.Document.ALL | filters.VIDEO_NOTE | filters.VIDEO | filters.PHOTO
         application.add_handler(MessageHandler(media, self.on_media))
         application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, self.on_text))
         application.add_error_handler(self.on_error)
@@ -387,15 +483,54 @@ class TelegramBot:
 
     async def send_item(self, chat_id: int, kind: str, p: dict) -> None:
         store = self.app.store
-        if kind == "script_approval":
+        if kind == "topic_choice":
+            approval = store.approval(p["approval"])
+            if not approval or approval["status"] != "pending":
+                return
+            reel = self.app.workflow.reels.get(p["video_id"])
+            await self._send_long(chat_id, topic_message(reel["topics"], reel.get("insight", ""), bool(approval["dry_run"])),
+                                  topic_keyboard(reel["topics"], p["approval"]))
+        elif kind == "script_approval":
             approval = store.approval(p["approval"])
             if not approval or approval["status"] != "pending":
                 return                                   # superseded before delivery
             video = store.video(p["video_id"])
             script = store.script(video["id"], approval["ref_version"])
-            text = script_message(script, self._slot(video), bool(approval["dry_run"]),
-                                  from_voice=video["origin"] == "voice")
+            if "parts" in script:
+                text = reel_script_message(script, self._slot(video), bool(approval["dry_run"]),
+                                           self.app.settings.reel.words_per_second, video["origin"] == "voice")
+            else:
+                text = script_message(script, self._slot(video), bool(approval["dry_run"]),
+                                      from_voice=video["origin"] == "voice")
             await self._send_long(chat_id, text, script_keyboard(p["approval"]))
+        elif kind == "cover_request":
+            video = store.video(p["video_id"])
+            if video["status"] != "cover_waiting":
+                return
+            await self.bot.send_message(chat_id, f"🖼 <b>Muqova kerak</b>: «{e(video['title'])}»\nMuqovani o'zingiz "
+                                                 "tayyorlab, rasm sifatida shu chatga yuboring (1080×1920, JPG/PNG). "
+                                                 "Keyin video GitHub'ga va Buffer qoralamalariga tayyorlanadi.",
+                                        parse_mode=ParseMode.HTML)
+        elif kind == "buffer_ready":
+            video = store.video(p["video_id"])
+            reel = self.app.workflow.reels.get(video["id"])
+            await self.bot.send_message(chat_id, buffer_message(video["title"], reel, self.app.settings.dry_run),
+                                        parse_mode=ParseMode.HTML, disable_web_page_preview=True)
+        elif kind == "story_ready":
+            video = store.video(p["video_id"])
+            reel = self.app.workflow.reels.get(video["id"])
+            if video["status"] != "story_pending":
+                return
+            caption = (f"📱 <b>Storyni joylang</b> — «{e(video['title'])}» efirda!\nHavola: {e(reel.get('live_link') or '')}\n"
+                       "Instagram'da: rasmni story qilib qo'ying → stiker → «Havola» → shu havolani joylang → Ulashish."
+                       + ("\nBuffer'da story qoralamasi ham tayyor." if reel.get("story_draft") else ""))
+            markup = InlineKeyboardMarkup([[InlineKeyboardButton("✅ Storyni joyladim", callback_data=f"st:{video['id']}")]])
+            cover = Path(reel["cover_path"]) if reel.get("cover_path") else None
+            if cover and cover.exists():
+                await self.bot.send_photo(chat_id, cover.read_bytes(), caption=caption[:CAPTION_MAX],
+                                          parse_mode=ParseMode.HTML, reply_markup=markup)
+            else:
+                await self.bot.send_message(chat_id, caption, parse_mode=ParseMode.HTML, reply_markup=markup)
         elif kind in ("voice_request", "voice_reminder"):
             video = store.video(p["video_id"])
             if video["status"] not in ("voice_waiting", "voice_check"):
@@ -438,6 +573,17 @@ class TelegramBot:
             return
         video = store.video(p["video_id"])
         render = store.render(approval["ref_version"])
+        if self.app.settings.flow == "owner_reel":       # the owner makes the cover himself: no bot thumbnails
+            path = await asyncio.to_thread(self._telegram_file, render)
+            rep = render.get("report") or {}
+            with open(path, "rb") as f:
+                await self.bot.send_video(chat_id, f, caption=reel_video_caption(render["title"], rep.get("version", 1),
+                                                                                 render["duration"] or 0, rep,
+                                                                                 bool(approval["dry_run"])),
+                                          parse_mode=ParseMode.HTML, reply_markup=reel_video_keyboard(p["approval"]),
+                                          supports_streaming=True, width=1080, height=1920,
+                                          duration=round(render["duration"] or 0), read_timeout=300, write_timeout=300)
+            return
         thumbs = [(Path(render["thumb_youtube"]), "YouTube muqovasi (1280×720)"),
                   (Path(render["cover_instagram"]), "Instagram Reels muqovasi (1080×1920)")]
         await self.bot.send_media_group(chat_id, [InputMediaPhoto(path.read_bytes(), caption=cap) for path, cap in thumbs])
@@ -503,6 +649,9 @@ class TelegramBot:
                     if not approval or approval["status"] != "pending":
                         return False, "Bu tugma endi ishlamaydi."
                     kv.set(AWAIT_EDIT.format(user_id), {"stage": "video", "token": token})
+                    if self.app.settings.flow == "owner_reel":
+                        return True, ("✏️ Nimani tuzatay? Matn bilan yozing yoki ovozli xabar yuboring (masalan: "
+                                      "«3-qismda boshqa video qo'y, sarlavhani qisqartir»). (/cancel — bekor qilish)")
                     return True, ("✏️ Nimani o'zgartiray? (sarlavha, matn, heshteg yoki tasvirlar). Bitta xabarda "
                                   "yozing. Ovozni o'zgartirish uchun yangi ovoz yuboring. (/cancel — bekor qilish)")
                 res = await asyncio.to_thread(wf.video_decision, token, {"a": "approve", "n": "post_now", "r": "reject",
@@ -512,6 +661,22 @@ class TelegramBot:
                     return True, res.message + "\n💬 Nima yoqmadi? Bir og'iz yozsangiz, bot eslab qoladi (ixtiyoriy)."
                 return res.ok, res.message
             res = await asyncio.to_thread(wf.voice_check_decision, token, "continue" if action == "k" else "redo")
+            return res.ok, res.message
+        m = TOPIC_RE.match(data)
+        if m:
+            choice = "more" if m.group(1) == "m" else int(m.group(1))
+            res = await asyncio.to_thread(wf.topic_decision, m.group(2), choice)
+            return res.ok, res.message
+        m = STORY_RE.match(data)
+        if m:
+            res = await asyncio.to_thread(wf.story_done, int(m.group(1)))
+            return res.ok, res.message
+        m = VOICE_FIX_RE.match(data)
+        if m:
+            voice = self.app.store.voice(int(m.group(1)))
+            if not voice or voice["status"] != "unassigned":
+                return False, "Bu ovoz allaqachon ishlatilgan."
+            res = await asyncio.to_thread(wf.fix_from_voice, int(m.group(1)), int(m.group(2)))
             return res.ok, res.message
         m = VOICE_TO_RE.match(data)
         if m:
@@ -537,6 +702,14 @@ class TelegramBot:
     @authorized
     async def on_media(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         msg = update.message
+        if msg.photo or (msg.document and (msg.document.mime_type or "").startswith("image/")):
+            obj = msg.photo[-1] if msg.photo else msg.document
+
+            async def download_img(dest: Path) -> None:
+                tg_file = await context.bot.get_file(obj.file_id)
+                await tg_file.download_to_drive(custom_path=str(dest))
+            await msg.reply_text(await self.handle_cover(download_img))
+            return
         kind, obj = None, None
         for k in ("voice", "audio", "video_note", "video", "document"):
             if getattr(msg, k, None):
@@ -550,11 +723,23 @@ class TelegramBot:
             await tg_file.download_to_drive(custom_path=str(dest))
 
         reply, markup = await self.handle_upload(kind, obj.file_size, getattr(obj, "mime_type", "") or "",
-                                                 getattr(obj, "file_name", "") or "", download)
+                                                 getattr(obj, "file_name", "") or "", download,
+                                                 user_id=update.effective_user.id)
         await msg.reply_text(reply, reply_markup=markup)
+        await self.deliver_outbox()
 
-    async def handle_upload(self, kind: str, size: int | None, mime: str, filename: str, download
-                            ) -> tuple[str, InlineKeyboardMarkup | None]:
+    async def handle_cover(self, download) -> str:
+        if self.app.settings.flow != "owner_reel":
+            return "Rasm qabul qilinmaydi. Buyruqlar: /help"
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "cover"
+            await download(dest)
+            res = await asyncio.to_thread(self.app.workflow.receive_cover, dest, ".jpg")
+        await self.deliver_outbox()
+        return res.message
+
+    async def handle_upload(self, kind: str, size: int | None, mime: str, filename: str, download,
+                            user_id: int | None = None) -> tuple[str, InlineKeyboardMarkup | None]:
         """Check, download and route one uploaded recording. Returns the reply (and buttons when asking)."""
         cfg = self.app.settings.voice
         intake = check_upload(kind, size, cfg.max_download_mb, mime, filename)
@@ -568,12 +753,26 @@ class TelegramBot:
             dest = Path(tmp) / f"upload{intake.suffix}"
             await download(dest)
             voice_id = await asyncio.to_thread(self.app.workflow.save_raw_voice, dest, kind, intake.suffix)
+        if user_id is not None and self.app.settings.flow == "owner_reel":
+            pending_fix = self.app.kv.get(AWAIT_EDIT.format(user_id))
+            if pending_fix and pending_fix.get("stage") == "video":          # a voice note with fixes for the reel
+                self.app.kv.delete(AWAIT_EDIT.format(user_id))
+                approval = self.app.store.approval(pending_fix["token"])
+                if approval:
+                    res = await asyncio.to_thread(self.app.workflow.fix_from_voice, voice_id, approval["video_id"])
+                    return res.message, None
         outcome, videos = await asyncio.to_thread(self.app.workflow.route_voice, voice_id)
         if outcome == "assigned":
             return (f"🎙 Ovoz qabul qilindi: «{videos[0]['title']}». Tozalanmoqda va matnga solishtirilmoqda — "
                     "video tayyor bo'lgach, tasdiq uchun yuboraman."), None
         if videos:
-            return "🎙 Ovoz keldi. Qaysi video uchun?", voice_choice_keyboard(voice_id, videos)
+            markup = voice_choice_keyboard(voice_id, videos)
+            fixable = [v for v in videos if v["status"] == "video_pending"] if self.app.settings.flow == "owner_reel" else []
+            if fixable:      # a finished reel is waiting: the voice may be a fix note rather than a new narration
+                rows = [[InlineKeyboardButton(f"✏️ «{v['title'][:30]}» uchun tuzatish izohi", callback_data=f"vf:{voice_id}:{v['id']}")]
+                        for v in fixable[:3]]
+                markup = InlineKeyboardMarkup(rows + list(markup.inline_keyboard))
+            return "🎙 Ovoz keldi. Bu nima uchun?", markup
         return ("🎙 Ovoz keldi, lekin hozir ovoz kutayotgan video yo'q. Shu ovozdan yangi video yasaymi?",
                 voice_choice_keyboard(voice_id, []))
 
@@ -604,7 +803,7 @@ class TelegramBot:
     # --- commands -------------------------------------------------------------------------------------------
     @authorized
     async def cmd_help(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-        await update.message.reply_text(HELP)
+        await update.message.reply_text(HELP_REEL if self.app.settings.flow == "owner_reel" else HELP)
 
     @authorized
     async def cmd_new(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -615,6 +814,9 @@ class TelegramBot:
         video_id = await asyncio.to_thread(self.app.workflow.request_new, topic)
         if video_id is None:
             return "🧠 Bitta g'oya allaqachon yozilmoqda — tayyor bo'lishi bilan yuboraman."
+        if self.app.settings.flow == "owner_reel":
+            return "🔎 Tadqiqot boshlandi" + (f" («{topic}» yo'nalishida)" if topic else "") + \
+                   ". Bir necha daqiqada mavzular tanlash uchun keladi."
         return "🧠 Yangi g'oya tayyorlanmoqda" + (f" («{topic}» mavzusida)" if topic else "") + \
                ". Bir necha daqiqada matn tasdiqqa keladi."
 

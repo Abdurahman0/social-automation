@@ -626,6 +626,7 @@ async function renderInsights() {
 // ---------------------------------------------------------------- pipeline
 async function renderPipeline() {
   const data = await api("/api/pipeline");
+  if (data.flow === "owner_reel") return renderReelBoard(data);
   const st = state.status || (await api("/api/status"));
   const board = h("div", { class: "board" }, data.columns.map((c) => h("section", { class: `col ${c.key}`, "aria-label": c.label },
     h("h3", {}, h("span", {}, c.key === "voice" ? "🎙 " : "", c.label), h("span", { class: "count", text: String(c.items.length) })),
@@ -638,6 +639,73 @@ async function renderPipeline() {
       })) : null))
       : h("div", { class: "col-empty", text: c.key === "voice" ? "Ovoz kutayotgan video yo'q" : "Bo'sh" }))));
   shell("pipeline", "Jarayon", "Tasdiq kutayotgan, tayyorlanayotgan, rejalangan va joylangan videolar", [updatedNode(st)], h("div", {}, data.dry_run ? banners({ ...st, dry_run: true }) : banners(st), board));
+}
+
+// ---------------------------------------------------------------- the owner's reel flow
+const STAGE_HINT = { research: "Bot tadqiqot qiladi · Siz mavzu tanlaysiz", script: "Bot yozadi · Siz tahrirlaysiz va ovoz yuborasiz",
+  broll: "Bot haqiqiy video va rasmlarni yig'adi", edit: "Bot montaj qiladi · Siz ko'rib chiqasiz",
+  publish: "Siz muqova yuborasiz · Bot GitHub va Buffer · Siz Buffer'da tasdiqlaysiz", live: "Bot efirni kuzatadi · Siz story joylaysiz" };
+function whoBadge(who) { return h("span", { class: `who ${who === "Siz" ? "you" : "bot"}`, text: who === "Siz" ? "Siz" : "Bot" }); }
+async function renderReelBoard(data) {
+  const st = state.status || (await api("/api/status"));
+  const board = h("div", { class: "board reel-board" }, data.columns.map((c, i) => h("section", { class: `col ${c.key}`, "aria-label": c.label },
+    h("h3", {}, h("span", {}, `${i + 1}. ${c.label}`), h("span", { class: "count", text: String(c.items.length) })),
+    h("p", { class: "col-hint", text: STAGE_HINT[c.key] || "" }),
+    c.items.length ? c.items.map((it) => {
+      const card = h("a", { class: "pcard reel-card", href: `#/reel/${it.key}` }, h("div", { class: "ttl", text: it.title }),
+        h("div", { class: "meta" }, whoBadge(it.who), h("span", { class: "tag", text: it.status }), it.version ? h("span", { class: "tag", text: `v${it.version}` }) : null),
+        h("div", { class: "meta" }, it.slot ? h("span", { text: `🗓 ${it.slot}` }) : null, it.origin_voice ? h("span", { class: "tag", text: "ovozdan" }) : null));
+      return card;
+    }) : h("div", { class: "col-empty", text: "Bo'sh" }))));
+  shell("pipeline", "Jarayon", "Reel bosqichlari: kim nima qiladi — «Siz» yoki «Bot»", [updatedNode(st)], h("div", {}, banners({ ...st, dry_run: data.dry_run }), board));
+}
+
+async function renderReel(key) {
+  let r;
+  try { r = await api(`/api/reels/${encodeURIComponent(key)}`); } catch (e) { if (e.status === 404) { location.hash = "#/pipeline"; return; } throw e; }
+  const stages = [["research", "Tadqiqot"], ["script", "Ssenariy"], ["broll", "B-roll"], ["edit", "Montaj"], ["publish", "Joylash"], ["live", "Efir"]];
+  const cur = stages.findIndex((s) => s[0] === r.stage_key);
+  const stepper = h("ol", { class: "stepper" }, stages.map(([k, label], i) => h("li", { class: i < cur ? "done" : i === cur ? "now" : "" }, h("span", { class: "n", text: String(i + 1) }), h("span", { text: label }))));
+  const head = h("div", { class: "card" }, h("div", { class: "card-head" }, h("div", {}, h("h2", { text: r.title }),
+    h("p", { class: "hint", style: "margin:4px 0 0" }, r.name ? `${r.name}` : "", r.slot ? ` · chiqish: ${r.slot}` : "")),
+    h("div", { class: "chips-row" }, whoBadge(r.who), h("span", { class: "tag", text: r.status }), r.version ? h("span", { class: "tag", text: `v${r.version}` }) : null)), stepper);
+  const cards = [head];
+  if (r.research) {
+    cards.push(h("div", { class: "card" }, h("h2", { text: "Tadqiqot" }), r.research.insight ? h("p", { class: "hint", text: r.research.insight }) : null,
+      h("div", { class: "topics" }, r.research.topics.map((tp, i) => h("div", { class: `topic ${r.topic_index === i ? "chosen" : ""}` },
+        h("div", { class: "t-title" }, `${i + 1}. ${tp.title}`, r.topic_index === i ? h("span", { class: "badge-used", style: "margin-left:8px", text: "tanlangan" }) : null),
+        tp.angle ? h("div", { class: "t-sub", text: tp.angle }) : null,
+        h("ul", { class: "facts" }, tp.facts.map((f) => h("li", {}, f.claim, " — ", f.url ? h("a", { href: f.url, target: "_blank", rel: "noopener noreferrer", text: f.source }) : h("span", { text: f.source })))))))));
+  }
+  if (r.script.parts.length) {
+    cards.push(h("div", { class: "card" }, h("h2", { text: "Ssenariy (8 qism)" }), r.script.key_fact ? h("p", { class: "hint", text: `Birinchi 5 soniyadagi fakt: ${r.script.key_fact}` }) : null,
+      h("ol", { class: "parts" }, r.script.parts.map((p) => h("li", {}, h("b", { text: p.label }), h("span", { text: p.text }), p.info ? h("span", { class: "tag", text: `${p.info.value} — ${p.info.label}` }) : null)))));
+  }
+  if (r.frames.length) {
+    cards.push(h("div", { class: "card" }, h("h2", { text: `Bo'lim kadrlari (v${r.version})` }), h("p", { class: "hint", text: "Har bir qism boshidagi kadr — sifat tekshiruvi shularni ham ko'radi." }),
+      h("div", { class: "frames" }, r.frames.map((f) => h("figure", {}, h("img", { src: f.src, alt: f.label, loading: "lazy" }), h("figcaption", { text: f.label }))))));
+  }
+  const checks = [...((r.checklist.before || {}).checks || []).map((c) => ({ ...c, when: "oldin" })), ...((r.checklist.after || {}).checks || []).map((c) => ({ ...c, when: "keyin" }))];
+  if (checks.length) {
+    const ok = checks.filter((c) => c.ok).length;
+    cards.push(h("div", { class: "card" }, h("h2", { text: "Reel xatolari ro'yxati" }), h("p", { class: "hint", text: `Renderdan oldin va keyin: ${ok}/${checks.length} o'tdi.` }),
+      h("ul", { class: "checks" }, checks.map((c) => h("li", { class: c.ok ? "ok" : "bad" }, h("span", { class: "mark", text: c.ok ? "✓" : "✗" }), h("div", {}, h("b", { text: c.rule }), h("span", { text: ` — ${c.detail}` }), h("span", { class: "when", text: c.when })))))));
+  }
+  if (r.sources.length) {
+    cards.push(h("div", { class: "card" }, h("h2", { text: "B-roll manbalari" }), h("p", { class: "hint", text: "Faqat haqiqiy video va fotosuratlar, qayta ishlatishga ruxsat berilgan litsenziyalar bilan." }),
+      h("ul", { class: "sources" }, r.sources.map((s) => h("li", {}, h("span", { class: "tag", text: s.part }), h("span", { class: "tag", text: s.kind }),
+        h("div", { style: "min-width:0" }, s.link ? h("a", { href: s.link, target: "_blank", rel: "noopener noreferrer", text: s.title || s.provider }) : h("span", { text: s.title || s.provider }),
+          h("div", { class: "vmeta", text: `${s.provider} · ${s.author} · ${s.license}` })))))));
+  }
+  const pub = [];
+  if (r.versions.length) pub.push(h("div", {}, h("span", { text: "Versiyalar" }), h("b", { text: r.versions.map((v) => `v${v.n}`).join(", ") })));
+  pub.push(h("div", {}, h("span", { text: "GitHub" }), h("b", { text: r.git || "hali emas" })));
+  pub.push(h("div", {}, h("span", { text: "Buffer qoralamalari" }), h("b", { text: r.drafts.length ? r.drafts.join(", ") + (r.dry_run ? " (sinov)" : "") : "hali yo'q" })));
+  pub.push(h("div", {}, h("span", { text: "Efir" }), r.live ? h("a", { href: r.live, target: "_blank", rel: "noopener noreferrer", text: "reelni ochish" }) : h("b", { text: "hali chiqmagan" })));
+  cards.push(h("div", { class: "card" }, h("h2", { text: "Joylash" }), h("div", { class: "kv" }, pub)));
+  if (r.fixes.length) cards.push(h("div", { class: "card" }, h("h2", { text: "Sizning tuzatishlaringiz" }), h("ul", { class: "never" }, r.fixes.map((f) => h("li", {}, h("span", { text: "✏️" }), h("div", { text: f }))))));
+  const body = h("div", {}, h("a", { class: "back", href: "#/pipeline" }, icon("left"), "Jarayon"), h("div", { class: "reel-grid" }, cards));
+  shell("pipeline", "Reel", null, [], body);
 }
 
 // ---------------------------------------------------------------- skills
@@ -749,6 +817,7 @@ async function route() {
     if (!sess.authenticated) { renderLogin(sess.configured ? "" : "Parol .env faylida o'rnatilmagan (DASHBOARD_PASSWORD)."); return; }
     $app.classList.add("loading");
     if (hash.startsWith("#/video/")) await renderVideo(hash.slice(8));
+    else if (hash.startsWith("#/reel/")) await renderReel(hash.slice(7));
     else if (hash === "#/videos") await renderVideos();
     else if (hash === "#/insights") await renderInsights();
     else if (hash === "#/pipeline") await renderPipeline();
