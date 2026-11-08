@@ -15,7 +15,7 @@ restart recovery, duplicate-upload guard, YouTube OAuth + upload + status check,
 2. **Approval 1 (Telegram):** the bot sends the owner the **full transcript** (what will be said) plus a short
    **"What this video is about"** summary (topic, hook, target viewer, length, planned title, hashtags).
    Buttons: Approve / Reject / Regenerate / Edit (owner types a note, Claude rewrites).
-3. **Make it.** After approval: narration (Kokoro, free), visuals, burned-in captions, music, render the
+3. **Make it.** After approval: the **owner's own uploaded voice** (see `docs/TASK_02_OWNER_VOICE.md`; no Kokoro narration), visuals, burned-in captions, music, render the
    vertical 1080×1920 video (≤ 60 s by default so it fits both YouTube Shorts and Instagram Reels),
    and a **thumbnail/cover** (1080×1920 cover for Reels + 1280×720 for YouTube).
    Run a quality gate (duration, audio levels, caption sync, black frames, thumbnail text readable).

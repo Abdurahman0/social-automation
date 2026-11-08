@@ -32,3 +32,5 @@ video to BOTH YouTube and Instagram. A website shows live statistics and analyti
     repo, push to main (never force-push).
 13. Owner talks in Uzbek or English; Telegram texts to the owner are in Uzbek unless config says otherwise.
     Video content is in English (configurable).
+14. **Owner's voice:** the narration is always the owner's own recording uploaded to the Telegram bot. Never
+    TTS for real videos. Details: `docs/TASK_02_OWNER_VOICE.md`.
