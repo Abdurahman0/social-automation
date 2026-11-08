@@ -529,3 +529,17 @@ def test_voice_note_fix_on_finished_reel(reel_app, tmp_path, long_voice):
     assert ok and "Izohingiz" in msg
     run_all_jobs(app)
     assert wf.reels.get(vid)["version"] == 2
+
+
+def test_alignment_survives_mishearings_and_cyrillic():
+    from socialauto.reel.align import align, uz_latin
+    from socialauto.voice import Word
+    assert uz_latin("Сув танқислиги ўсмоқда") == "Suv tanqisligi o'smoqda"
+    spoken = "toshkent va sunning qirq foizi kumurlarida yo'lqoladi. sababi eski kumurlar, ya'ni u kuyovdan beri almashdi bilmagan temir kumurlar.".split()
+    ws = [Word(w, i * 0.4, i * 0.4 + 0.35) for i, w in enumerate(spoken)]
+    a = align(["Toshkentda suvning qirq foizi quvurlarda yo'qoladi.",
+               "Sabab eski quvurlar, ya'ni ellik yildan beri almashtirilmagan temir quvurlar."], ws, 9)
+    assert a.coverage >= 0.75 and a.part_starts[1] == pytest.approx(2.8, abs=0.05)
+    assert [w.text for w in a.words][:3] == ["Toshkentda", "suvning", "qirq"]     # the approved spelling is shown
+    cyr = [Word(w, i * 0.5, i * 0.5 + 0.4) for i, w in enumerate("Тошкентда сувнинг қирқ фоизи".split())]
+    assert align(["Toshkentda suvning qirq foizi"], cyr, 2).coverage == 1.0

@@ -117,8 +117,14 @@ class RubaiSTT:
                                            vad_filter=False, condition_on_previous_text=False)
             for seg in segments:
                 for w in seg.words or []:
-                    if w.word.strip():
-                        out.append(Word(w.word.strip(), a + float(w.start), a + float(w.end)))
+                    text = w.word.strip()
+                    if not text:
+                        continue
+                    if out and (text[0] in "'ʻʼ‘’`" or out[-1].text.endswith(("'", "ʻ", "ʼ", "‘", "’"))):
+                        prev = out.pop()                       # "yo" + "'qoladi" -> "yo'qoladi"
+                        out.append(Word(prev.text + text, prev.start, a + float(w.end)))
+                        continue
+                    out.append(Word(text, a + float(w.start), a + float(w.end)))
         return out
 
 
@@ -132,6 +138,50 @@ class Alignment:
     skipped: list[str]               # script passages not heard
 
 
+def similarity(a: str, b: str) -> float:
+    if not a or not b:
+        return 0.0
+    if a == b:
+        return 1.0
+    return difflib.SequenceMatcher(a=a, b=b, autojunk=False).ratio()
+
+
+MATCH_MIN = 0.62          # two words are "the same" from this character similarity on (mishearings, endings)
+GAP = -0.45
+
+
+def dp_align(a: list[str], b: list[str]) -> list[tuple[int | None, int | None]]:
+    """Global word alignment (Needleman-Wunsch) with character-similarity scores: pairs (i, j), gaps as None."""
+    n, m = len(a), len(b)
+    score = [[0.0] * (m + 1) for _ in range(n + 1)]
+    back = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        score[i][0], back[i][0] = i * GAP, 1
+    for j in range(1, m + 1):
+        score[0][j], back[0][j] = j * GAP, 2
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            s = similarity(a[i - 1], b[j - 1])
+            diag = score[i - 1][j - 1] + (s if s >= MATCH_MIN else s - 1.0)
+            up, left = score[i - 1][j] + GAP, score[i][j - 1] + GAP
+            best = max(diag, up, left)
+            score[i][j] = best
+            back[i][j] = 0 if best == diag else (1 if best == up else 2)
+    out, i, j = [], n, m
+    while i > 0 or j > 0:
+        mv = back[i][j] if i > 0 and j > 0 else (1 if i > 0 else 2)
+        if mv == 0:
+            out.append((i - 1, j - 1))
+            i, j = i - 1, j - 1
+        elif mv == 1:
+            out.append((i - 1, None))
+            i -= 1
+        else:
+            out.append((None, j - 1))
+            j -= 1
+    return out[::-1]
+
+
 def align(part_texts: list[str], spoken: list[Word], duration: float) -> Alignment:
     script: list[tuple[int, str]] = []          # (part index, word)
     for k, text in enumerate(part_texts):
@@ -141,32 +191,47 @@ def align(part_texts: list[str], spoken: list[Word], duration: float) -> Alignme
     times: list[tuple[float, float] | None] = [None] * len(script)
     extra: list[tuple[int, Word]] = []          # spoken words the owner added (inserted before script index)
     skip = [False] * len(script)
-    skipped = []
-    sm = difflib.SequenceMatcher(a=a, b=b, autojunk=False)
-    for tag, i1, i2, j1, j2 in sm.get_opcodes():
-        if tag == "equal":
-            for d in range(i2 - i1):
-                times[i1 + d] = (spoken[j1 + d].start, spoken[j1 + d].end)
-        elif tag == "replace":
-            n, m = i2 - i1, j2 - j1
-            if m and n:                          # same place, different spelling/words: spread the spoken span
-                t0, t1 = spoken[j1].start, spoken[j2 - 1].end
-                total = sum(len(script[i][1]) for i in range(i1, i2)) or 1
-                t = t0
-                for i in range(i1, i2):
-                    d = (t1 - t0) * len(script[i][1]) / total
-                    times[i] = (t, t + d)
-                    t += d
-        elif tag == "insert" and j2 - j1 >= 2:
-            extra += [(i1, spoken[j]) for j in range(j1, j2)]
-        elif tag == "delete" and i2 - i1 >= 3:
-            for i in range(i1, i2):
+    skipped: list[str] = []
+    matched = 0
+    pairs = dp_align(a, b)
+    run_del: list[int] = []
+    run_ins: list[int] = []
+    next_script = 0
+
+    def flush() -> None:
+        nonlocal run_del, run_ins
+        if len(run_del) >= 3 and not run_ins:          # a passage the owner skipped
+            for i in run_del:
                 skip[i] = True
-            skipped.append(" ".join(w for _, w in script[i1:i2]))
+            skipped.append(" ".join(script[i][1] for i in run_del))
+        if len(run_ins) >= 2 and not run_del:          # a phrase the owner added
+            extra.extend((next_script, spoken[j]) for j in run_ins)
+        if run_del and run_ins:                        # same place, different words: spread the spoken span
+            t0, t1 = spoken[run_ins[0]].start, spoken[run_ins[-1]].end
+            total = sum(len(script[i][1]) for i in run_del) or 1
+            t = t0
+            for i in run_del:
+                d = (t1 - t0) * len(script[i][1]) / total
+                times[i] = (t, t + d)
+                t += d
+        run_del, run_ins = [], []
+
+    for i, j in pairs:
+        if i is not None and j is not None and similarity(a[i], b[j]) >= MATCH_MIN:
+            flush()
+            times[i] = (spoken[j].start, spoken[j].end)
+            matched += 1
+            next_script = i + 1
+        else:
+            if i is not None:
+                run_del.append(i)
+                next_script = i + 1 if not run_del[:-1] else next_script
+            if j is not None:
+                run_ins.append(j)
+    flush()
     _interpolate(times, script, duration)
-    matched = sum(b_.size for b_ in sm.get_matching_blocks())
     words: list[Word] = []
-    part_starts = [None] * len(part_texts)
+    part_starts: list[float | None] = [None] * len(part_texts)
     extra_at: dict[int, list[Word]] = {}
     for i, w in extra:
         extra_at.setdefault(i, []).append(w)
