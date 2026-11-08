@@ -109,17 +109,20 @@ def test_full_data_flow(web, settings, app, clock):
         assert leak not in text
 
 
-def test_pipeline_shows_voice_stage_with_titles(web, app):
+def test_pipeline_shows_the_six_stages_with_owner_and_bot(web, app):
     client, _ = web
     login(client)
     vid = app.store.create_video("voice_waiting", slot_at=datetime(2026, 11, 9, 14, tzinfo=UTC))
-    app.store.add_script(vid, {"title": "Why flamingos are pink", "topic": "flamingo"})
-    cols = {c["key"]: c for c in client.get("/api/pipeline").json()["columns"]}
-    assert cols["voice"]["label"] == "Ovoz kutilmoqda"
-    item = cols["voice"]["items"][0]
-    assert item["title"] == "Why flamingos are pink" and item["status"] == "Ovoz kutilmoqda"
+    app.store.add_script(vid, {"title": "Toshkentda suv tanqisligi", "topic": "suv"})
+    cols = client.get("/api/pipeline").json()["columns"]
+    assert [c["label"] for c in cols] == ["Tadqiqot va mavzu", "Ssenariy va ovoz", "B-roll va dizayn", "Ovoz va montaj",
+                                          "Tasdiq va Buffer", "Efirdan keyin"]
+    item = cols[1]["items"][0]
+    assert item["title"] == "Toshkentda suv tanqisligi" and item["status"] == "Ovoz kutilmoqda" and item["who"] == "Siz"
     assert item["slot"] == "9-noyabr, 19:00"
     assert not re.search(r'"id"', json.dumps(cols))
+    text = json.dumps(cols, ensure_ascii=False)
+    assert "joylandi" not in text.lower() and "joylanadi" not in text.lower()
 
 
 def test_refresh_endpoint_is_rate_limited(web, settings):

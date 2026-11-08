@@ -141,7 +141,7 @@ def seed_fixture(settings) -> None:
         def refresh_if_needed(self): pass
         def account(self): return {"followers_count": 800 + self.day * 31, "media_count": 8}
         def recent_media(self, n=50):
-            return [{"id": f"g{i}", "caption": titles[i] + "\n#facts", "permalink": "https://instagram.com/",
+            return [{"id": f"g{i}", "caption": titles[i] + "\n#suv", "permalink": f"https://instagram.com/reel/g{i}/",
                      "timestamp": (start + timedelta(days=i * 8, hours=14)).strftime("%Y-%m-%dT%H:%M:%S+0000")} for i in range(min(8, 1 + self.day // 8))]
         def media_insights(self, mid):
             i = int(mid[1:])
@@ -152,13 +152,12 @@ def seed_fixture(settings) -> None:
             v = 1300 + 55 * k + rnd.randint(-250, 350)
             return {"views": v, "reach": v * 0.8, "likes": v * 0.08, "comments": v * 0.006, "shares": v * 0.012, "saves": v * 0.02} if k >= 0 else {}
 
-    for i, title in enumerate(titles):          # our own posted videos: each has a YouTube and an Instagram post
-        vid = app.store.create_video("posted", slot_at=start + timedelta(days=i * 8, hours=14))
+    for i, title in enumerate(titles):          # our own reels: the owner scheduled them in Buffer; Buffer reported the links
+        vid = app.store.create_video("done", slot_at=start + timedelta(days=i * 8, hours=14))
         app.store.add_script(vid, {"title": title, "topic": title})
-        rid, _ = app.store.add_render(vid, 1, None)
-        yp, ip = app.store.create_posts(vid, rid, start + timedelta(days=i * 8, hours=14), False)
-        app.store.update_post(yp, "published", remote_id=f"y{i}", permalink="https://youtube.com/")
-        app.store.update_post(ip, "published", remote_id=f"g{i}", permalink="https://instagram.com/")
+        app.workflow.reels.upsert(vid, base=f"{(start + timedelta(days=i * 8)).date()}-reel-{i}", step="done",
+                                  live_links={"youtube": f"https://youtube.com/shorts/y{i}",
+                                              "instagram": f"https://instagram.com/reel/g{i}/"})
     yt, ig = YT(), IG()
     clock = {"now": start}
     from socialauto.db import KV
@@ -287,7 +286,7 @@ def main() -> int:
         base2 = start_server(s2, clock=fixed)
         for scheme in ("dark", "light"):
             shoot(base2, PROOF / "layout-test", report, "layout-test", scheme)
-    chat = PROOF / "telegram_chat.html"
+    chat = PROOF / "reel" / "telegram_chat.html"
     if chat.exists():                       # the demo's recorded Telegram messages, rendered like the app
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
@@ -295,7 +294,7 @@ def main() -> int:
             page = browser.new_page(viewport={"width": 480, "height": 900}, device_scale_factor=2)
             page.goto(chat.as_uri())
             page.wait_for_timeout(500)
-            page.screenshot(path=str(PROOF / "telegram_chat.png"), full_page=True)
+            page.screenshot(path=str(PROOF / "reel" / "telegram_chat.png"), full_page=True)
             browser.close()
     (PROOF / "layout_check.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     bad = [k for k, v in report.items() if not v["ok"]]

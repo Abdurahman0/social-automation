@@ -671,7 +671,7 @@ async function renderReel(key) {
   }
   if (r.frames.length) {
     cards.push(h("div", { class: "card" }, h("h2", { text: `Bo'lim kadrlari (v${r.version})` }), h("p", { class: "hint", text: "Har bir qism boshidagi kadr — sifat tekshiruvi shularni ham ko'radi." }),
-      h("div", { class: "frames" }, r.frames.map((f) => h("figure", {}, h("img", { src: f.src, alt: f.label, loading: "lazy" }), h("figcaption", { text: f.label }))))));
+      h("div", { class: "frames" }, r.frames.map((f) => h("figure", {}, h("img", { src: f.src, alt: f.label }), h("figcaption", { text: f.label }))))));
   }
   const checks = [...((r.checklist.before || {}).checks || []).map((c) => ({ ...c, when: "oldin" })), ...((r.checklist.after || {}).checks || []).map((c) => ({ ...c, when: "keyin" }))];
   if (checks.length) {

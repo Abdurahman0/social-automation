@@ -49,9 +49,16 @@ def scanned_text(path: Path) -> str:
     return text
 
 
+def without_legacy_cleanup(path: Path, text: str) -> str:
+    """db.py may name the legacy posting columns in exactly one place: the migration that deletes them."""
+    if path.name == "db.py":
+        text = re.sub(r"def _remove_direct_posting\(.*?\n(?=\S)", "", text, flags=re.S)
+    return text
+
+
 @pytest.mark.parametrize("pattern,what", FORBIDDEN.items(), ids=list(FORBIDDEN.values()))
 def test_no_publish_upload_schedule_or_cover_code(pattern, what):
-    hits = [str(p.relative_to(ROOT)) for p in CODE if re.search(pattern, scanned_text(p))]
+    hits = [str(p.relative_to(ROOT)) for p in CODE if re.search(pattern, without_legacy_cleanup(p, scanned_text(p)))]
     assert not hits, f"{what} found in: {', '.join(hits)}"
 
 
@@ -115,3 +122,21 @@ def test_buffer_edits_only_drafts(tmp_path):
     b.live.add(pid)
     with pytest.raises(BufferError):
         b.edit_post(pid, text="after it went live")
+
+
+def test_old_database_loses_the_posting_tables(tmp_path):
+    import sqlite3
+    from socialauto import db as dbmod
+    path = tmp_path / "old.db"
+    conn = sqlite3.connect(path)
+    conn.executescript("""CREATE TABLE videos (id INTEGER PRIMARY KEY, status TEXT, post_now INTEGER, announced_at TEXT);
+        CREATE TABLE approvals (id TEXT PRIMARY KEY, post_now INTEGER);
+        CREATE TABLE renders (id INTEGER PRIMARY KEY, thumb_youtube TEXT, cover_instagram TEXT);
+        CREATE TABLE posts (id INTEGER PRIMARY KEY); CREATE TABLE post_events (id INTEGER PRIMARY KEY);
+        CREATE TABLE reels (video_id INTEGER PRIMARY KEY); INSERT INTO videos VALUES (1, 'posted', 0, NULL);""")
+    dbmod._remove_direct_posting(conn)
+    tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    assert "posts" not in tables and "post_events" not in tables
+    assert {r[1] for r in conn.execute("PRAGMA table_info(renders)")} == {"id"}
+    assert conn.execute("SELECT status FROM videos").fetchone()[0] == "done"
+    dbmod._remove_direct_posting(conn)                                        # idempotent

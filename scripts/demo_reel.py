@@ -38,7 +38,7 @@ from socialauto.telegram_bot import TelegramBot  # noqa: E402
 PROOF = ROOT / "proof" / "reel"
 DEMO = ROOT / "work" / "demo_reel"
 
-spec = importlib.util.spec_from_file_location("demo_common", ROOT / "scripts" / "demo.py")
+spec = importlib.util.spec_from_file_location("demo_common", ROOT / "scripts" / "demo_common.py")
 common = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(common)
 
@@ -86,9 +86,6 @@ def main() -> int:
     rec = common.RecordingBot()
     tg.bot = rec
 
-    async def send_photo(chat_id, photo, caption=None, reply_markup=None, **kw):
-        rec.messages.append({"from": "bot", "type": "photo", "text": caption, "buttons": rec._buttons(reply_markup)})
-    rec.send_photo = send_photo
     wf = app.workflow
     log, t0 = [], time.time()
 
@@ -213,9 +210,10 @@ def main() -> int:
                                                             "transcript": voice["transcript"], "coverage": voice["coverage"],
                                                             "duration": voice["duration"]}, indent=1, ensure_ascii=False))
     common.write_transcript(rec, PROOF / "telegram_messages.md")
+    common.write_chat_html(rec, PROOF / "telegram_chat.html")
     (PROOF / "demo_log.txt").write_text("\n".join(log) + "\n", encoding="utf-8")
     step(f"done: proof/reel/ ({export.name})")
-    return 0 if app.store.video(vid)["status"] == "posted" else 1
+    return 0 if app.store.video(vid)["status"] == "done" else 1
 
 
 if __name__ == "__main__":

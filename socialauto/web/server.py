@@ -33,6 +33,16 @@ SESSION_DAYS = 30
 REFRESH_MIN_INTERVAL = timedelta(minutes=5)
 
 
+def clean_title(title: str) -> str:
+    """A stock file name as a readable title: no extension, no hash-like codes, no doubled separators."""
+    import re
+    t = re.sub(r"\.(jpe?g|png|webm|mp4|ogv|tiff?|gif)$", "", title or "", flags=re.I)
+    t = re.sub(r"\b[0-9a-f]{8,}\b", "", t, flags=re.I)
+    t = re.sub(r"\s*[-–_]\s*(?=[-–_]|$)", "", t)
+    t = re.sub(r"[_]+", " ", t)
+    return " ".join(t.split()).strip(" -–") or "Manba"
+
+
 def _secret(settings: Settings) -> bytes:
     path = settings.data_dir / "web_secret"
     if not path.exists():
@@ -246,7 +256,7 @@ def create_app(settings: Settings, db: Database | None = None, collector: Collec
                  for p in script.get("parts", [])] if "parts" in script else []
         sources = [{"part": script_mod.PART_UZ.get(c.part, c.part), "kind": "video" if c.kind == "video" else "rasm",
                     "provider": c.provider, "author": c.author, "license": c.license,
-                    "link": c.source_url if c.source_url.startswith("http") else None, "title": c.title}
+                    "link": c.source_url if c.source_url.startswith("http") else None, "title": clean_title(c.title)}
                    for c in (broll_mod.load_sources(work) if work else [])]
         versions = []
         for path in places.versions(base) if base else []:

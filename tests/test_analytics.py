@@ -7,8 +7,8 @@ import pytest
 from socialauto.analytics.collector import Collector, iso_duration
 from socialauto.analytics.metrics import Metrics, daily_from_totals, growth, value_on
 from socialauto.db import KV
-from socialauto.publishing.instagram import InstagramAuthError
-from socialauto.publishing.youtube import YouTubeAuthError
+from socialauto.platforms.instagram import InstagramAuthError
+from socialauto.platforms.youtube import YouTubeAuthError
 
 UTC = timezone.utc
 
@@ -115,20 +115,18 @@ def test_refresh_stores_snapshots_and_media(app, collector):
     assert c.updated_at("youtube") is not None
 
 
-def test_our_video_merges_both_platforms(app, collector):
+def test_our_reel_merges_both_platforms(app, collector):
+    """A reel the owner scheduled in Buffer: Buffer reported its live links, so its YouTube and Instagram stats merge."""
     c, yt, ig = collector
-    vid = app.store.create_video("posted")
+    vid = app.store.create_video("done")
     app.store.add_script(vid, {"title": "Octopus hearts", "topic": "x"})
-    rid, _ = app.store.add_render(vid, 1, None)
-    for platform, remote in (("youtube", "yt1"), ("instagram", "ig1")):
-        pid = app.store.create_posts(vid, rid, datetime(2026, 11, 1, 14, tzinfo=UTC), False)[0 if platform == "youtube" else 1]
-        app.store.update_post(pid, "published", remote_id=remote)
+    app.workflow.reels.upsert(vid, base="2026-11-01-x", live_links={"youtube": "https://youtube.com/shorts/yt1",
+                                                                     "instagram": "https://instagram.com/reel/x"})
     c.refresh()
     row = next(r for r in Metrics(app.db, date(2026, 11, 9)).videos() if r["youtube"] and r["instagram"])
     assert row["total_views"] == 900 + 1500
-    assert "video_id" in row and row["key"]
     detail = Metrics(app.db, date(2026, 11, 9)).video(row["key"])
-    assert detail["retention"] == [[0.0, 1.0], [0.5, 0.7], [1.0, 0.4]]     # YouTube retention of our own video
+    assert detail["retention"] == [[0.0, 1.0], [0.5, 0.7], [1.0, 0.4]]     # YouTube retention of our own reel
     assert set(detail["history"]) == {"youtube", "instagram"}
 
 

@@ -20,9 +20,7 @@ MIGRATIONS: list[list[str]] = [
             voice_id INTEGER,
             render_id INTEGER,
             slot_at TEXT,
-            post_now INTEGER NOT NULL DEFAULT 0,
             reminded_at TEXT,
-            announced_at TEXT,
             final_approved_at TEXT,
             last_error TEXT,
             created_at TEXT NOT NULL,
@@ -62,8 +60,6 @@ MIGRATIONS: list[list[str]] = [
             status TEXT NOT NULL,                           -- rendering | ready | failed | superseded
             video_path TEXT,
             preview_path TEXT,
-            thumb_youtube TEXT,
-            cover_instagram TEXT,
             duration REAL,
             title TEXT,
             caption TEXT,
@@ -82,41 +78,10 @@ MIGRATIONS: list[list[str]] = [
             status TEXT NOT NULL,                           -- pending | approved | rejected | regenerate | edit |
                                                             -- superseded
             dry_run INTEGER NOT NULL DEFAULT 1,
-            post_now INTEGER NOT NULL DEFAULT 0,
             created_at TEXT NOT NULL,
             decided_at TEXT
         )""",
         """CREATE UNIQUE INDEX approvals_one_open ON approvals(video_id, stage) WHERE status='pending'""",
-        """CREATE TABLE posts (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            video_id INTEGER NOT NULL REFERENCES videos(id),
-            render_id INTEGER NOT NULL REFERENCES renders(id),
-            platform TEXT NOT NULL,                         -- youtube | instagram
-            status TEXT NOT NULL,                           -- queued | uploading | processing | scheduled |
-                                                            -- published | failed | cancelled
-            slot_at TEXT NOT NULL,
-            dry_run INTEGER NOT NULL,
-            marker TEXT NOT NULL,
-            remote_id TEXT,
-            container_id TEXT,
-            permalink TEXT,
-            thumb_set INTEGER NOT NULL DEFAULT 0,
-            attempts INTEGER NOT NULL DEFAULT 0,
-            last_error TEXT,
-            published_at TEXT,
-            created_at TEXT NOT NULL,
-            updated_at TEXT NOT NULL
-        )""",
-        """CREATE UNIQUE INDEX posts_one_live ON posts(video_id, platform) WHERE status<>'cancelled'""",
-        """CREATE UNIQUE INDEX posts_remote ON posts(platform, remote_id) WHERE remote_id IS NOT NULL""",
-        """CREATE TABLE post_events (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            post_id INTEGER NOT NULL REFERENCES posts(id),
-            from_status TEXT,
-            to_status TEXT NOT NULL,
-            detail TEXT,
-            created_at TEXT NOT NULL
-        )""",
         # --- infrastructure (copied from ytauto) --------------------------------------------------------------
         """CREATE TABLE jobs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -254,19 +219,26 @@ MIGRATIONS.append([
 ])
 
 
-MIGRATIONS.append([
-    # Owner law 15 (Task 05): the bot never posts or schedules anything, and never makes covers. The direct-posting
-    # tables and the bot-made cover / post-now columns are removed.
-    "DROP TABLE IF EXISTS post_events",
-    "DROP TABLE IF EXISTS posts",
-    "ALTER TABLE renders DROP COLUMN thumb_youtube",
-    "ALTER TABLE renders DROP COLUMN cover_instagram",
-    "ALTER TABLE approvals DROP COLUMN post_now",
-    "ALTER TABLE videos DROP COLUMN post_now",
-    "ALTER TABLE videos DROP COLUMN announced_at",
-    "UPDATE videos SET status='done' WHERE status IN ('posted', 'partial', 'scheduled')",
-    "ALTER TABLE reels ADD COLUMN live_links_json TEXT NOT NULL DEFAULT '{}'",
-])
+def _remove_direct_posting(conn) -> None:
+    """Owner law 15/16 (Task 05): an older database loses the direct-posting tables and the bot-cover / post-now
+    columns. Idempotent: a database created after this change never had them. (The only place these legacy names
+    may appear in the code: to delete them.)"""
+    legacy = {"videos": ("post_now", "announced_at"), "approvals": ("post_now",),
+              "renders": ("thumb_youtube", "cover_instagram")}
+    conn.execute("DROP TABLE IF EXISTS post_events")
+    conn.execute("DROP TABLE IF EXISTS posts")
+    for table, cols in legacy.items():
+        have = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+        for col in cols:
+            if col in have:
+                conn.execute(f"ALTER TABLE {table} DROP COLUMN {col}")
+    conn.execute("UPDATE videos SET status='done' WHERE status IN ('posted', 'partial', 'scheduled')")
+    have = {r[1] for r in conn.execute("PRAGMA table_info(reels)")}
+    if "live_links_json" not in have:
+        conn.execute("ALTER TABLE reels ADD COLUMN live_links_json TEXT NOT NULL DEFAULT '{}'")
+
+
+MIGRATIONS.append([_remove_direct_posting])
 
 
 def utcnow() -> datetime:
@@ -333,7 +305,10 @@ class Database:
             version = conn.execute("PRAGMA user_version").fetchone()[0]
             for number, statements in enumerate(MIGRATIONS[version:], start=version + 1):
                 for statement in statements:
-                    conn.execute(statement)
+                    if callable(statement):
+                        statement(conn)
+                    else:
+                        conn.execute(statement)
                 conn.execute(f"PRAGMA user_version={number}")
 
 

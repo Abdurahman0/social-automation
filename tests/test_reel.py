@@ -5,55 +5,24 @@ import asyncio
 import json
 import shutil
 import subprocess
-from dataclasses import replace
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
-from conftest import SAMPLE_VOICE, FakeTranscriber, run_all_jobs
+from conftest import (SAMPLE_VOICE, UZ_PARTS, FakeProvider, FileSession, dryrun_entries, run_all_jobs, topic,
+                      uz_script)
 from PIL import Image
 
-from socialauto.app import build_app
-from socialauto.config import ReelConfig
-from socialauto.publishing.dryrun import DryRunLog
+from socialauto.platforms.dryrun import DryRunLog
 from socialauto.reel import layout, naming, research, script as rs
-from socialauto.reel.broll import Candidate, Clip, acceptable, collect, license_ok
+from socialauto.reel.broll import Candidate, acceptable, collect, license_ok
 from socialauto.reel.buffer import DryRunBuffer, GraphBuffer, story_meta, youtube_meta
 from socialauto.reel.publish import create_drafts, create_story_draft, live_link, publish_git
-from socialauto.reel.render import ReelRender
-from socialauto.reel.checklist import Report
-from socialauto.store import (BUFFER_PENDING, COVER_WAITING, POSTED, SCRIPT_PENDING, STORY_PENDING, TOPIC_PENDING,
+from socialauto.store import (BUFFER_PENDING, COVER_WAITING, DONE, SCRIPT_PENDING, STORY_PENDING, TOPIC_PENDING,
                               VIDEO_PENDING, VOICE_WAITING)
 from socialauto.telegram_bot import TelegramBot
 
 UTC = timezone.utc
-
-UZ_PARTS = {
-    "hook": "Toshkentda suvning 40 foizi quvurlarda yo'qoladi.",
-    "lead": "Bu raqam Suv xo'jaligi vazirligi hisobotidan olingan va har yili takrorlanadi.",
-    "body1": "Sabab eski quvurlar, ya'ni ellik yildan beri almashtirilmagan temir quvurlar, ular zanglab teshiladi.",
-    "loop1": "Lekin eng qizig'i, yo'qotishni kim to'laydi?",
-    "body2": "Yo'qolgan suvni ham nasos stansiyalari, ya'ni suvni haydaydigan katta mashinalar, elektr sarflab tortadi.",
-    "loop2": "Xo'sh, buni qanday to'xtatish mumkin?",
-    "body3": "Yangi aqlli hisoblagichlar, ya'ni sizib chiqishni darhol ko'rsatadigan qurilmalar, yo'qotishni ikki baravar kamaytiradi.",
-    "cta": "Mahallangizda suv tez-tez o'chadimi? Izohda yozing va kuzatishda qoling.",
-}
-
-
-def uz_script(title="Suvning 40 foizi yo'qoladi", pad_words=0):
-    parts = []
-    for k in rs.PARTS:
-        text = UZ_PARTS[k]
-        if k == "body3" and pad_words:
-            text += " " + " ".join(["suv"] * pad_words)
-        parts.append({"part": k, "text": text, "broll": "water pipe leak", "info": {"value": "40%", "label": "suv yo'qoladi"} if k == "hook" else None})
-    return {"title": title, "topic": "Suv yo'qotilishi", "key_fact": "40 foizi", "terms": ["eski quvurlar", "nasos stansiyalari", "aqlli hisoblagichlar"],
-            "parts": parts, "hashtags": ["suv", "Toshkent", "oqovasuv"], "sources": [{"name": "Suv xo'jaligi vazirligi", "url": "https://water.gov.uz/"}]}
-
-
-def topic(title, url="https://kun.uz/news/1"):
-    return {"title": title, "angle": "a", "why_now": "b", "hook_idea": "40%", "facts": [{"claim": "c", "source": "Kun.uz", "url": url, "date": "2026-11-01"}]}
-
 
 # --- research ---------------------------------------------------------------------------------------------------
 
@@ -85,12 +54,12 @@ def test_research_file_round_trip(tmp_path):
 # --- 8-part script ------------------------------------------------------------------------------------------------
 
 def test_script_validator_accepts_a_good_script():
-    s = uz_script(pad_words=40)
+    s = uz_script()
     assert rs.problems(s) == [], rs.problems(s)
 
 
 def test_script_validator_rules():
-    good = uz_script(pad_words=40)
+    good = uz_script()
     wrong_order = dict(good, parts=good["parts"][1:] + good["parts"][:1])
     assert any("8 parts in this order" in p for p in rs.problems(wrong_order))
     assert any("spoken length" in p for p in rs.problems(uz_script(pad_words=0)))          # too short
@@ -183,45 +152,6 @@ def test_broll_licence_and_realness_filter():
     assert acceptable(ok, set()) and not acceptable(cartoon, set()) and not acceptable(nc, set())
 
 
-class FakeProvider:
-    name = "Wikimedia Commons"
-
-    def __init__(self, folder):
-        self.folder = folder
-        self.n = 0
-
-    def search(self, query, kind, limit=8):
-        if kind != "image":
-            return []
-        self.n += 1
-        f = self.folder / f"img{self.n}.jpg"
-        Image.new("RGB", (1080, 1920), (20 + self.n * 10, 80, 120)).save(f)
-        return [Candidate("image", f.as_uri(), self.name, f"Water photo {self.n}", "Photographer", "CC BY 4.0",
-                          f"https://commons.wikimedia.org/wiki/File:{self.n}.jpg", 1080, 1920)]
-
-
-class FileSession:
-    """requests-like session that serves file:// URLs (tests only)."""
-
-    def get(self, url, stream=False, timeout=None, headers=None):
-        class R:
-            def __init__(self, data):
-                self.data = data
-
-            def __enter__(self):
-                return self
-
-            def __exit__(self, *a):
-                return False
-
-            def raise_for_status(self):
-                pass
-
-            def iter_content(self, n):
-                yield self.data
-        return R(Path(url[7:]).read_bytes())
-
-
 def test_collect_records_source_and_licence(tmp_path):
     work = tmp_path / "w"
     clips = collect(uz_script()["parts"], work, [FakeProvider(tmp_path)], session=FileSession(), pause=0)
@@ -297,9 +227,10 @@ def test_story_step_draft_with_link_reminder(tmp_path):
     link = live_link(buf, drafts)
     assert link.startswith("https://www.instagram.com/reel/")
     sid = create_story_draft(buf, cover, link, "Yangi reel!")
-    entry = [e for e in log.read() if e["remote_id"] == sid][0]
+    entry = [e for e in log.read() if e["remote_id"] == sid][0]["input"]
     assert entry["metadata"]["instagram"]["type"] == "story" and entry["metadata"]["instagram"]["stickerFields"]["other"] == link
-    assert story_meta(link, "x")["_scheduling"] == "notification" and youtube_meta("t" * 200)["youtube"]["title"] == "t" * 100
+    assert entry["saveToDraft"] is True and entry["schedulingType"] == "notification" and entry["assets"][0]["image"]
+    assert "_scheduling" not in story_meta(link, "x") and youtube_meta("t" * 200)["youtube"]["title"] == "t" * 100
 
 
 # --- git reels/ ---------------------------------------------------------------------------------------------------------
@@ -326,84 +257,11 @@ def test_publish_git_commits_only_reel_files(tmp_path):
 
 # --- the whole flow through Telegram (fakes: Claude, STT, B-roll, renderer) ----------------------------------------------
 
-class ReelClaude:
-    def __init__(self):
-        self.calls = []
-
-    def generate_json(self, task, prompt, schema, system_prompt, tools=(), timeout=None):
-        self.calls.append(task)
-        if task.startswith("research"):
-            return {"format_insight": "Raqam bilan boshlangan qisqa videolar ko'proq ko'riladi",
-                    "topics": [topic("Toshkentda suv yo'qotilishi 40%"), topic("Oqova suvni qayta ishlash Samarqandda"),
-                               topic("Orol dengizi va chang bo'ronlari"), topic("Ichimlik suvi tarifi")]}
-        if task == "reel-fix-plan":
-            return {"summary": "3-qism videosi almashadi", "title": None,
-                    "parts": [{"part": "body1", "broll": "old rusty pipe", "info": None, "subtitle_fix": None}]}
-        if task == "write-captions":
-            return {"instagram": "IG #suv", "youtube_title": "Suv yo'qotilishi", "youtube_description": "YT", "linkedin": "LI",
-                    "story_text": "Yangi reel!"}
-        return uz_script(pad_words=40)
-
-
-class FakeReelRenderer:
-    """Stands in for Remotion in unit tests: writes a tiny file per version, frames and a passing checklist."""
-
-    def __init__(self, places):
-        self.places = places
-        self.calls = []
-
-    def render(self, *, base, script, clips, voice_wav, words, part_starts, lines, voice_seconds):
-        self.calls.append({"clips": [c.file for c in clips], "starts": part_starts, "lines": len(lines)})
-        n, path = self.places.next_export(base)
-        path.write_bytes(b"\x00" * 100)
-        fdir = self.places.work(base) / f"frames_v{n}"
-        fdir.mkdir(parents=True, exist_ok=True)
-        frames = []
-        for k, p in enumerate(script["parts"]):
-            f = fdir / f"{k + 1:02d}-{p['part']}.jpg"
-            Image.new("RGB", (108, 192), (90, 120, 160)).save(f)
-            frames.append((p["part"], part_starts[k], f))
-        after = Report("after")
-        after.add("Video uzunligi", True, "ok")
-        return ReelRender(n, path, voice_seconds + 0.8, frames, [], after, {})
-
-
-@pytest.fixture
-def reel_app(settings, clock, tmp_path):
-    root = settings.root
-    subprocess.run(["git", "init", "-q", "-b", "main", str(root)], check=True)
-    for args in (["config", "user.email", "t@e"], ["config", "user.name", "T"]):
-        subprocess.run(["git", "-C", str(root), *args], check=True)
-    reel = ReelConfig(work_base=str(tmp_path / "mb" / "_work"), exports=str(tmp_path / "mb" / "exports"),
-                      research_dir=str(tmp_path / "mb" / "_work" / "research"))
-    s = replace(settings, flow="owner_reel", reel=reel)
-    from socialauto.app import reel_places
-    places = reel_places(s)
-    text = rs.full_text(uz_script(pad_words=40))
-    app = build_app(s, claude=ReelClaude(), transcriber=FakeTranscriber(text), clock=clock, sleep=lambda x: None,
-                    broll_providers=[FakeProvider(tmp_path)], reel_renderer=FakeReelRenderer(places))
-    import socialauto.reel.broll as bm
-    bm_requests = bm.requests.Session
-    bm.requests.Session = FileSession                                        # B-roll "downloads" from file:// in tests
-    yield app
-    bm.requests.Session = bm_requests
-
-
-@pytest.fixture(scope="session")
-def long_voice(tmp_path_factory):
-    """~51 s of test voice (the short Kokoro fixture looped): long enough for a 45-60 s reel."""
-    out = tmp_path_factory.mktemp("voice") / "sample_voice_long.wav"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "4", "-i", str(SAMPLE_VOICE), "-c", "copy", str(out)],
-                   check=True)
-    return out
-
-
 def press(bot, data):
     return asyncio.run(bot.handle_button(111, data))
 
 
-def test_full_owner_flow(reel_app, tmp_path, clock, long_voice):
-    app = reel_app
+def test_full_owner_flow(app, tmp_path, clock, long_voice):
     bot = TelegramBot(app)
     wf = app.workflow
     vid = wf.request_new()
@@ -453,28 +311,30 @@ def test_full_owner_flow(reel_app, tmp_path, clock, long_voice):
 
     async def dl(dest):
         shutil.copyfile(cover, dest)
+    assert "cover_request" in [i.kind for i in app.outbox.pending(300)]
     reply = asyncio.run(bot.handle_cover(dl))
-    assert "Muqova qabul qilindi" in reply
+    assert "Muqovangiz qabul qilindi" in reply and "o'zgartirilmasdan" in reply
     run_all_jobs(app)
     v = app.store.video(vid)
     assert v["status"] == BUFFER_PENDING
     reel = wf.reels.get(vid)
     assert set(reel["drafts"]) == {"instagram", "youtube", "linkedin"} and "kutilmoqda" in reel["git_note"]
-    assert (Path(app.settings.root) / "reels" / reel["base"] / f"{reel['base']}_cover.jpg").exists()
-    drafts = [e for e in DryRunLog(app.settings.dryrun_posts_path).read() if e.get("kind") == "draft"]
-    assert len(drafts) == 3                                                   # dry-run: recorded, nothing sent
+    pushed_cover = Path(app.settings.root) / "reels" / reel["base"] / f"{reel['base']}_cover.png"
+    assert pushed_cover.read_bytes() == cover.read_bytes()                    # law 16: the owner's cover, unchanged
+    drafts = [e for e in dryrun_entries(app) if e.get("kind") == "draft"]
+    assert len(drafts) == 3 and all(d["input"]["saveToDraft"] is True and "dueAt" not in d["input"] for d in drafts)
     # it goes live -> story step
     app.workflow.buffer.live.add(reel["drafts"]["instagram"])
     wf.tick()
     assert app.store.video(vid)["status"] == STORY_PENDING
     assert [i.kind for i in app.outbox.pending(100)].count("story_ready") == 1
     ok, msg = press(bot, f"st:{vid}")
-    assert ok and app.store.video(vid)["status"] == POSTED
+    assert ok and app.store.video(vid)["status"] == DONE
     assert not press(bot, f"st:{vid}")[0]
 
 
-def test_too_short_voice_asks_the_owner_before_rendering(reel_app):
-    app, wf = reel_app, reel_app.workflow
+def test_too_short_voice_asks_the_owner_before_rendering(app):
+    wf = app.workflow
     vid = wf.request_new()
     run_all_jobs(app)
     wf.topic_decision(app.store.pending_approval(vid, "topic")["id"], 0)
@@ -487,8 +347,8 @@ def test_too_short_voice_asks_the_owner_before_rendering(reel_app):
     assert any(p.startswith("too_short") for p in item.payload["problems"])
 
 
-def test_publish_date_change_renames_everything(reel_app, clock):
-    app, wf = reel_app, reel_app.workflow
+def test_publish_date_change_renames_everything(app, clock):
+    wf = app.workflow
     vid = wf.request_new()
     run_all_jobs(app)
     token = app.store.pending_approval(vid, "topic")["id"]
@@ -508,8 +368,8 @@ def test_publish_date_change_renames_everything(reel_app, clock):
     assert Path(wf.reels.get(vid)["research_file"]).name == f"{new}.md"
 
 
-def test_voice_note_fix_on_finished_reel(reel_app, tmp_path, long_voice):
-    app, wf = reel_app, reel_app.workflow
+def test_voice_note_fix_on_finished_reel(app, tmp_path, long_voice):
+    wf = app.workflow
     vid = wf.request_new()
     run_all_jobs(app)
     wf.topic_decision(app.store.pending_approval(vid, "topic")["id"], 0)
