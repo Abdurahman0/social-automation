@@ -30,6 +30,9 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
+STAGE_UZ = {"idea": "G'oya", "script": "Ssenariy", "voice": "Ovoz", "render": "Video", "quality": "Sifat tekshiruvi",
+            "upload": "Joylash", "owner": "Egasining izohlari"}
+
 # Voice problems are recorded as "<code>: <details>"; each code has one short tip for the next recording request.
 VOICE_TIPS = {
     "quiet": "Oldingi yozuv juda past edi — telefonni og'izdan 15–20 sm masofada tuting.",
@@ -94,6 +97,13 @@ class Lessons:
                              [(how[:300], now_iso(), i) for i in ids])
         self._write_mirror()
 
+    def fix_open(self, stage: str, how: str) -> None:
+        """A retry passed: every open lesson of this stage gets what fixed it."""
+        with self.db.tx() as conn:
+            conn.execute("UPDATE lessons SET fix=?, fixed_at=? WHERE stage=? AND fixed_at IS NULL",
+                         (how[:300], now_iso(), stage))
+        self._write_mirror()
+
     # --- reading ---------------------------------------------------------------------------------------------
 
     def top(self, stages: Iterable[str], limit: int = PROMPT_LIMIT) -> list[dict[str, Any]]:
@@ -142,10 +152,10 @@ class Lessons:
             items = [r for r in rows if r["stage"] == stage][:limit]
             if not items:
                 continue
-            out.append(f"[{stage}]")
+            out.append(f"[{STAGE_UZ.get(stage, stage)}]")
             for r in items:
-                out.append(f"• {r['text']} — {r['count']}x, last {r['last_seen'][:10]}"
-                           + (f"\n  fix: {r['fix']}" if r["fix"] else ""))
+                out.append(f"• {r['text']} — {r['count']} marta, oxirgisi {r['last_seen'][:10]}"
+                           + (f"\n  yechim: {r['fix']}" if r["fix"] else ""))
         return "\n".join(out)
 
     def _write_mirror(self) -> None:

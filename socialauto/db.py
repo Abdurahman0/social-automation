@@ -49,6 +49,7 @@ MIGRATIONS: list[list[str]] = [
             words_json TEXT NOT NULL DEFAULT '[]',
             coverage REAL,
             problems_json TEXT NOT NULL DEFAULT '[]',
+            levels_json TEXT NOT NULL DEFAULT '{}',
             created_at TEXT NOT NULL,
             updated_at TEXT NOT NULL
         )""",
