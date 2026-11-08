@@ -21,59 +21,59 @@ Recorded by the dry-run demo (`scripts/demo.py`). The real bot token is an owner
 
 🔎 **Yangi mavzular tayyor** · 🧪 sinov rejimi
 
-📊 _Buffer ulanmagan, shuning uchun statistika yo'q. Hozircha raqamdan boshlanadigan qisqa tushuntirish videolari qilinadi (30–45 soniya). Birinchi gapda bitta katta raqam yoki aniq javob aytiladi. Keyin 2–3 ta fakt, oxirida «bu sizga nima degani». Har videoda bitta mavzu bo'lsin. Raqamlarni yaxlitlab, aytishga qulay qilib o'qing: «3 ming 472 so'm», «83 foiz». Ekranda manba va sana ko'rsatilsin. Buffer ulangach, qaysi format ishlayotgani statistikaga qarab tekshiriladi._
+📊 _Buffer is not connected yet, so there are no account statistics. Until data comes in, use the default: number-led explainers of 30–45 seconds. Put one strong number in the first 5 seconds. Follow it with 2–3 short facts, then a "what does this mean for you" closing line. Comparisons work well (63% → 83%, 169% → 122%). Use round numbers that are easy to say aloud ("har 10 kishidan 8 tasi"). Name the source on screen in one word (Euronews, BMT, WMO). Fresh news like the Chegara canal can go out as a quick news clip._
 
-**1. Suv qarzingiz bormi? 2027 yildan elektr uchun to'lov cheklanadi**
-• Yangi qoida qanday ishlashini oddiy qilib tushuntiramiz. Avval ogohlantirish keladi va to'lash uchun 5 ish kuni beriladi. Keyin qarz notarius yoki sud orqali undiriladi. Shundan keyingina elektr uchun to'lov cheklanadi. Ijtimoiy reyestrdagi oilalarga bu qoida tatbiq etilmaydi. Cheklovni olib tashlash uchun qarz to'liq to'lanishi kerak.
-• **Nega hozir:** 30-oktabr kuni Toshkentdagi matbuot anjumanida «O'zsuvta'minot» yangi qoidani e'lon qildi. Qoida 2027 yil 1-yanvardan kuchga kiradi. Bu deyarli har bir xonadonga tegadigan yangilik.
-• **Birinchi 5 soniya:** «1-yanvardan suv qarzingiz bo'lsa, chirog'ingiz uchun pul to'lay olmay qolishingiz mumkin. Lekin darrov emas. Mana qanday ishlaydi.»
-• **Manbalar:** Gazeta.uz
+**1. Jo'mrakdan suv: 2017-yilda 63%, endi 83%**
+• 9 yilda suv quvuridan foydalanish 63 foizdan 83 foizga chiqdi. 39 ming kilometr tarmoq qurildi yoki yangilandi. Biroq har 6 kishidan biri hali ham uyida jo'mrak suvisiz. Qoraqalpog'iston misolida: Nukus tumanida suv bilan ta'minlanish 68 foizdan 90 foizga yetdi. Amudaryo tumanida esa yaqingacha aholining faqat yarmi tarmoqqa ulangan edi.
+• **Nega hozir:** Euronews shu mavzuda 2-noyabr kuni katta reportaj chiqardi. Raqamlar hukumatning 2026-yil iyulidagi ma'lumotlariga asoslangan.
+• **Birinchi 5 soniya:** 2017-yilda O'zbekistonda har 10 kishidan 6 tasining uyida jo'mrak suvi bor edi. Bugun bu 8 dan ortiq. Lekin hali hammaga yetmadi.
+• **Manbalar:** Euronews
 
-**2. 83 foiz: O'zbekistonda har 6 kishidan 1 tasida hali vodoprovod yo'q**
-• 2017 yilda markazlashgan ichimlik suvi aholining 63 foiziga yetib borardi. Hozir bu raqam 83 foiz. Taraqqiyotni ham, qolgan bo'shliqni ham ko'rsatamiz. Misol Qoraqalpog'istondan: Nukus tumanida qamrov 68 foizdan 90 foizga chiqdi, Amudaryo tumanida esa avval aholining faqat yarmi tarmoqqa ulangan edi.
-• **Nega hozir:** Euronews 2-noyabr kuni Qoraqalpog'istondan reportaj chiqardi. Unda Osiyo taraqqiyot bankining 145 million dollarlik loyihasi haqida gap boradi. Yil oxirigacha yana 310 ming kishi birinchi marta vodoprovodga ulanishi kerak.
-• **Birinchi 5 soniya:** «2017 yilda 63 foiz edi, bugun 83 foiz. Lekin 513 ta mahallada hali ham vodoprovod yo'q.»
-• **Manbalar:** Euronews, Spot.uz
+**2. Suv 90% ga yetadi, kanalizatsiya-chi? Atigi 30%**
+• 2026-yil iyulida chiqqan prezident farmonining ichidagi kam e'tibor berilgan raqam: 2030-yilga borib ichimlik suvi 90 foizga yetadi, kanalizatsiya esa bor-yo'g'i 30 foizga. Ya'ni toza suv uyga kiradi, lekin oqova suvning katta qismi markaziy tozalashga bormaydi. Videoda 2 yilga mo'ljallangan rejani ham sanab o'tamiz: 5 ming km quvur, 1 ming km kanalizatsiya, 81 ta tozalash inshooti.
+• **Nega hozir:** 2-noyabr kuni 2050-yilgacha mo'ljallangan suv va kanalizatsiya konsepsiyasi loyihasi taqdim etildi: 140 ta maqsad, 455 ta vazifa. Farmon bo'yicha 2030-yilgacha bo'lgan strategiya esa 2026-yil oxirigacha tayyorlanishi kerak.
+• **Birinchi 5 soniya:** 2030-yilda 10 xonadondan 9 tasida toza suv bo'ladi. Kanalizatsiya esa 10 tadan faqat 3 tasida.
+• **Manbalar:** Kun.uz, Trend.Az
 
-**3. Toshkent viloyatida suv 19 foizga qimmatladi: yangi narxlar**
-• Yangi tariflarni oddiy qilib tushuntiramiz. Ichimlik suvining 1 kub metri 2 912 so'mdan 3 472 so'mga chiqdi. Kanalizatsiya 1 456 so'mdan 1 680 so'mga chiqdi. Tashkilotlar uchun kanalizatsiya 33 foizga qimmatladi. 2027 yildan tariflarni Vazirlar Mahkamasi huzuridagi komissiya tasdiqlaydi.
-• **Nega hozir:** Yangi tariflar 3-oktabrdan kuchga kirdi, shuning uchun noyabr oyidagi kvitansiyalarda birinchi marta ko'rinadi. Oldingi oshish 2025 yil 1-iyulda bo'lgan edi.
-• **Birinchi 5 soniya:** «Bir kub metr suv endi 3 472 so'm. Toshkent viloyatida suv 19 foizga qimmatladi.»
-• **Manbalar:** Kun.uz, Gazeta.uz
+**3. O'zbekiston bor suvidan ham ko'proq suv olgan: 169%**
+• BMT tadqiqoti asosida: 2017-yilda O'zbekiston yangilanadigan chuchuk suv zaxirasining 169 foizini olgan, ya'ni bor suvdan ko'proq. 2021-yilga kelib bu ko'rsatkich 122 foizgacha tushdi, lekin hali ham 100 foizdan yuqori. Asosiy sabab sug'orish. Davlatning javobi: 389 km kanalni betonlash va yiliga 206 million kub metr suvni tejash.
+• **Nega hozir:** Shu yili BMT-Suv (UN-Water) Barqaror rivojlanish maqsadi 6 bo'yicha O'zbekiston haqida tadqiqot chiqardi (6-iyul). Kanallarni betonlash dasturi esa 2026-yilda bajarilmoqda.
+• **Birinchi 5 soniya:** O'zbekiston bir paytlar o'zida bor suvdan 169 foiz ko'p suv ishlatgan. Bu qanday bo'lishi mumkin?
+• **Manbalar:** The Water Diplomat (UN-Water SDG 6 tadqiqoti asosida), The Water Diplomat, The Times of Central Asia
 
-**4. Amudaryoda suv me'yorning uchdan ikki qismi: dalalar tomchiga o'tyapti**
-• Daryoda suv kamaygani va davlat bunga qanday javob berayotgani. Fevral oyida Amudaryo oqimi me'yorning 66,8 foizi edi. Orolga rejaning uchdan ikki qismigina yetib bordi. Shunga javoban hukumat 2028 yilgacha 3,5 million gektarni suvni tejaydigan texnologiyalarga o'tkazmoqchi.
-• **Nega hozir:** Kuz va qishda keyingi mavsum uchun suv limitlari hisoblanadi va yerlar shudgorlanadi. 2026 yil 1-iyuldan suv tejash texnologiyalari bo'yicha tekshiruv standartlari kuchga kirgan.
-• **Birinchi 5 soniya:** «Bu yil Amudaryoda suv me'yorning atigi 66,8 foizi edi. O'tgan yili 101,8 foiz bo'lgan.»
-• **Manbalar:** Kabar (ICWC 92-yig'ilishi natijalari asosida), Kabar, UzDaily
+**4. Zarafshon qo'riqxonasida Chegara kanali qurib qoldi**
+• Tezkor yangilik: Zarafshon milliy tabiat bog'idagi Chegara kanalida doimiy suv oqimi to'xtadi. Bu kanal Buxoro bug'usi va Zarafshon qirg'ovuli kabi noyob hayvonlarni suv bilan ta'minlab kelgan. Sababi hali aniq emas. Daryo rejimi o'zgargani yoki xo'jalik faoliyati bo'lishi mumkin. Suv tanqisligi nafaqat dalaga, tabiatga ham ta'sir qilishini ko'rsatadigan qisqa video.
+• **Nega hozir:** Bog' ma'muriyati buni 7-noyabr kuni, ya'ni kecha tasdiqladi. Endi hidrologlar bilan qo'shma tekshiruv rejalashtirilmoqda.
+• **Birinchi 5 soniya:** Buxoro bug'usi ichadigan kanal 2023-yildan beri quruq. Buni qo'riqxona kecha rasman tasdiqladi.
+• **Manbalar:** UzDaily
 
-**5. 2050 yilgacha suv strategiyasi: 140 ta maqsad, 455 ta vazifa**
+**5. Dunyo daryolari 35 yilda eng quruq yilni boshdan kechirdi**
 
 ---
 
 🤖 **Bot** — _text_
 
-• Hujjat 2027–2050 yillarni qamrab oladi va hozir loyiha holatida. Unda nima borligini va oddiy odam uchun nimani anglatishini qisqa tushuntiramiz. Yaqindagi aniq misol sifatida Navoiyda Xitoy kompaniyasi bilan muhokama qilinayotgan yangi suv tozalash inshooti loyihasini ko'rsatamiz.
-• **Nega hozir:** Konsepsiya loyihasi 2-noyabrda taqdim etildi. 6-noyabrda «O'zsuvta'minot» Navoiy inshooti bo'yicha Xitoy investorlari bilan uchrashdi.
-• **Birinchi 5 soniya:** «140 ta maqsad, 455 ta vazifa. O'zbekiston suv bo'yicha 2050 yilgacha rejasini tuzdi.»
-• **Manbalar:** Trend.Az, Spot.uz
+• Dunyo trendi va Markaziy Osiyo: Jahon meteorologiya tashkiloti (WMO) ma'lumotiga ko'ra, 2025-yil daryolar uchun so'nggi 35 yildagi eng quruq yillardan biri bo'ldi. Markaziy Osiyo muzliklari esa rekord darajadagi uchta eng yomon yildan birini o'tkazdi. Bunga BMT Universitetining 'global suv bankrotligi' hisobotini qo'shamiz: 2,2 milliard odam xavfsiz ichimlik suvisiz yashaydi.
+• **Nega hozir:** WMO 'Global suv resurslari holati' hisobotini 17-sentabr kuni chiqardi. 'Suv bankrotligi' atamasi 2026-yilda xalqaro muhokamaning asosiy mavzusiga aylandi.
+• **Birinchi 5 soniya:** Dunyo daryolari 35 yildagi eng quruq yillardan birini boshdan kechirdi. Markaziy Osiyo muzliklari esa rekord darajada eridi.
+• **Manbalar:** WMO (Jahon meteorologiya tashkiloti), WMO, UNU-INWEH (BMT Universiteti), Global Water Bankruptcy
 
 Qaysi mavzuda video qilamiz?
 
 
-Tugmalar: `[1. Suv qarzingiz bormi? 2027 yildan elektr uchun to]` · `[2. 83 foiz: O'zbekistonda har 6 kishidan 1 tasida h]` · `[3. Toshkent viloyatida suv 19 foizga qimmatladi: ya]` · `[4. Amudaryoda suv me'yorning uchdan ikki qismi: dal]` · `[5. 2050 yilgacha suv strategiyasi: 140 ta maqsad, 4]` · `[🔎 Boshqa mavzular]`
+Tugmalar: `[1. Jo'mrakdan suv: 2017-yilda 63%, endi 83%]` · `[2. Suv 90% ga yetadi, kanalizatsiya-chi? Atigi 30%]` · `[3. O'zbekiston bor suvidan ham ko'proq suv olgan: 1]` · `[4. Zarafshon qo'riqxonasida Chegara kanali qurib qo]` · `[5. Dunyo daryolari 35 yilda eng quruq yilni boshdan]` · `[🔎 Boshqa mavzular]`
 
 ---
 
 👤 **Egasi (owner)** — _button_
 
-1. Suv qarzingiz bormi? 2027 yildan elektr uchun to'lov cheklanadi
+1. Jo'mrakdan suv: 2017-yilda 63%, endi 83%
 
 ---
 
 🤖 **Bot** — _text_
 
-✅ Mavzu tanlandi: «Suv qarzingiz bormi? 2027 yildan elektr uchun to'lov cheklanadi». Ssenariy yozilmoqda.
+✅ Mavzu tanlandi: «Jo'mrakdan suv: 2017-yilda 63%, endi 83%». Ssenariy yozilmoqda.
 
 ---
 
@@ -81,28 +81,28 @@ Tugmalar: `[1. Suv qarzingiz bormi? 2027 yildan elektr uchun to]` · `[2. 83 foi
 
 📝 **Reel ssenariysi** · 🧪 sinov rejimi
 
-**Suv qarzi bo'lsa, elektr to'lovi cheklanadi**
+**Jo'mrak suvi: 63% dan 83% ga**
 
 📌 **Bu video nima haqida**
-• **Mavzu:** Suv qarzingiz bormi? 2027 yildan elektr uchun to'lov cheklanadi
-• **Birinchi 5 soniyadagi fakt:** 2027 yil 1-yanvardan
-• **Uzunligi:** ~58 soniya
-• **Ekrandagi sarlavha:** Suv qarzi bo'lsa, elektr to'lovi cheklanadi
-• **Heshteglar:** #suv #kanalizatsiya #kommunal #elektr #qarz #Uzbekiston #farmon
+• **Mavzu:** O'zbekistonda markazlashgan ichimlik suvi bilan ta'minlanish 2017-yildagi 63 foizdan 83 foizga oshdi
+• **Birinchi 5 soniyadagi fakt:** 83 foiz
+• **Uzunligi:** ~51 soniya
+• **Ekrandagi sarlavha:** Jo'mrak suvi: 63% dan 83% ga
+• **Heshteglar:** #suv #ichimliksuvi #Ozbekiston #Qoraqalpogiston #Nukus #suvtaminoti
 • **Chiqish sanasi:** 8-noyabr, 19:00 (Toshkent)
-• **Manbalar:** Gazeta.uz, 2026-10-30
+• **Manbalar:** Euronews
 
 📜 **To'liq matn (8 qism)**
-**Hook:** 2027 yil 1-yanvardan suv qarzingiz bo'lsa, chiroq uchun pul to'lay olmay qolishingiz mumkin. Lekin darrov emas.
-**Kirish:** Bu Prezidentning 140-sonli farmoni. U ichimlik suvi va kanalizatsiya qarzi bor odamlarga tegishli.
-**Asosiy 1:** Avval sizga yozma ogohlantirish keladi. Qarzni to'lash uchun 5 ish kuni beriladi.
-**Ochiq savol 1:** To'lamasangiz-chi? Keyingi qadam jiddiyroq.
-**Asosiy 2:** Keyin qarz notarius yoki sud orqali undiriladi. 1000 BHMgacha, ya'ni taxminan 440 million so'mgacha qarzni notarius undiradi. Kattasi sud orqali. Keyin ish Majburiy ijro byurosiga, ya'ni qarz undiruvchi davlat idorasiga o'tadi.
-**Ochiq savol 2:** Shundan keyingina elektr uchun to'lov cheklanadi. Lekin hammaga emas.
-**Asosiy 3:** Ijtimoiy reyestrdagi oilalarga, ya'ni davlat yordami oladigan oilalarga bu qoida qo'llanmaydi. Cheklovni olish uchun qarz to'liq to'lanishi kerak. Chiqindi qarziga shu tartib 2025 yil avgustdan beri qo'llanyapti.
-**Chaqiriq (CTA):** Bu sizga nima degani? Suv qarzingizni hozir tekshiring. Videoni qarzi bor tanishingizga yuboring.
+**Hook:** 2017-yilda 63 foiz, bugun 83 foiz. O'zbekistonda jo'mrak suvi shuncha odamga yetib bordi.
+**Kirish:** Gap markazlashgan ichimlik suvi haqida, ya'ni uyga quvur orqali keladigan suv. Raqamlar hukumatniki, Euronews yozdi.
+**Asosiy 1:** 9 yilda 39 ming kilometr suv tarmog'i qurildi yoki rekonstruksiya qilindi, ya'ni eski quvur yangisiga almashtirildi.
+**Ochiq savol 1:** Lekin eng katta o'zgarish qayerda bo'ldi?
+**Asosiy 2:** Qoraqalpog'iston, Nukus tumani. U yerda suv bilan ta'minlanish 68 foizdan 90 foizga chiqdi. 31 mingdan ortiq odam bundan foyda ko'rdi.
+**Ochiq savol 2:** Xo'sh, bu pul qayerdan keldi?
+**Asosiy 3:** Osiyo taraqqiyot banki 6 tuman uchun 145 million dollar qarz bermoqda. O'zbekiston hissasi bilan loyiha 172 million dollardan oshadi.
+**Chaqiriq (CTA):** Lekin hali har 6 kishidan biri uyida jo'mrak suvisiz yashaydi. Sizning uyingizda jo'mrak suvi bormi? Izohda yozing.
 
-✏️ Tahrirlash: izoh yozing yoki butun matnni o'zgartirib, to'liq joylang.
+✏️ Tahrirlash: izoh yozing yoki butun matnni o'zgartirib, to'liq yuboring.
 
 
 Tugmalar: `[✅ Tasdiqlash]` · `[🔄 Qayta yaratish]` · `[✏️ Tahrirlash]` · `[❌ Rad etish]`
@@ -125,12 +125,12 @@ Tugmalar: `[✅ Tasdiqlash]` · `[🔄 Qayta yaratish]` · `[✏️ Tahrirlash]`
 
 🎙 **Endi ovoz yozing** — quyidagi matnni o'z ovozingiz bilan o'qib, shu chatga yuboring.
 
-**Suv qarzi bo'lsa, elektr to'lovi cheklanadi**
+**Jo'mrak suvi: 63% dan 83% ga**
 🕖 Chiqish vaqti: 8-noyabr, 19:00 (Toshkent)
-⏱ Mo'ljal: 30–45 soniya (~0 soniya), eng ko'pi 59 soniya.
+⏱ Mo'ljal: 45–60 soniya (~51 soniya).
 
 📜 **O'qiladigan matn:**
-
+2017-yilda 63 foiz, bugun 83 foiz. O'zbekistonda jo'mrak suvi shuncha odamga yetib bordi. Gap markazlashgan ichimlik suvi haqida, ya'ni uyga quvur orqali keladigan suv. Raqamlar hukumatniki, Euronews yozdi. 9 yilda 39 ming kilometr suv tarmog'i qurildi yoki rekonstruksiya qilindi, ya'ni eski quvur yangisiga almashtirildi. Lekin eng katta o'zgarish qayerda bo'ldi? Qoraqalpog'iston, Nukus tumani. U yerda suv bilan ta'minlanish 68 foizdan 90 foizga chiqdi. 31 mingdan ortiq odam bundan foyda ko'rdi. Xo'sh, bu pul qayerdan keldi? Osiyo taraqqiyot banki 6 tuman uchun 145 million dollar qarz bermoqda. O'zbekiston hissasi bilan loyiha 172 million dollardan oshadi. Lekin hali har 6 kishidan biri uyida jo'mrak suvisiz yashaydi. Sizning uyingizda jo'mrak suvi bormi? Izohda yozing.
 
 💡 **Maslahatlar:**
 • Jim xonada yozing (eshik-deraza yopiq, konditsioner/TV o'chiq).
@@ -150,29 +150,7 @@ Qabul qilinadi: ovozli xabar, audio fayl (mp3/m4a/wav/ogg), fayl sifatida audio,
 
 🤖 **Bot** — _text_
 
-🎙 Ovoz qabul qilindi: «Suv qarzi bo'lsa, elektr to'lovi cheklanadi». Tozalanmoqda va matnga solishtirilmoqda — video tayyor bo'lgach, tasdiq uchun yuboraman.
-
----
-
-🤖 **Bot** — _text_
-
-🎙 «Suv qarzi bo'lsa, elektr to'lovi cheklanadi» uchun ovoz keldi, lekin yozuv juda uzun (64 soniya).
-Shu holicha davom etaymi yoki qayta yozib yuborasizmi?
-
-
-Tugmalar: `[▶️ Shu holicha davom et]` · `[🎙 Qayta yozib yuboraman]`
-
----
-
-👤 **Egasi (owner)** — _button_
-
-▶️ Shu holicha davom et
-
----
-
-🤖 **Bot** — _text_
-
-👍 Shu holicha davom etamiz — video tayyorlanmoqda.
+🎙 Ovoz qabul qilindi: «Jo'mrak suvi: 63% dan 83% ga». Tozalanmoqda va matnga solishtirilmoqda — video tayyor bo'lgach, tasdiq uchun yuboraman.
 
 ---
 
@@ -182,8 +160,8 @@ Tugmalar: `[▶️ Shu holicha davom et]` · `[🎙 Qayta yozib yuboraman]`
 
 🎬 **v1 tayyor — ko'rib chiqing** · 🧪 sinov rejimi
 
-**Suv qarzi bo'lsa, elektr to'lovi cheklanadi**
-⏱ 62 soniya · ✅ tekshiruv: 22/22
+**Jo'mrak suvi: 63% dan 83% ga**
+⏱ 57 soniya · ✅ tekshiruv: 22/22
 
 Hammasi yaxshi bo'lsa — ✅ Tasdiqlash (keyin muqovani so'rayman). Tuzatish kerak bo'lsa — ✏️ ni bosib, matn yoki ovozli xabar yuboring: keyingi versiya tayyorlanadi.
 
@@ -206,8 +184,8 @@ Tugmalar: `[✅ Tasdiqlash]` · `[✏️ Tuzatish (matn yoki ovoz)]` · `[🔄 Y
 
 🤖 **Bot** — _text_
 
-🖼 **Muqova kerak**: «Suv qarzi bo'lsa, elektr to'lovi cheklanadi»
-Muqovani o'zingiz tayyorlab, rasm sifatida shu chatga yuboring (1080×1920, JPG/PNG). Keyin video GitHub'ga va Buffer qoralamalariga tayyorlanadi.
+🖼 **Muqova kerak**: «Jo'mrak suvi: 63% dan 83% ga»
+Siz muqova tayyorlaysiz — bot muqova qo'shmaydi. Tayyor rasmni shu chatga yuboring (1080×1920, JPG/PNG; yaxshisi «fayl» sifatida, shunda sifat saqlanadi). U o'zgartirilmasdan ishlatiladi. Muqova kelmaguncha reel «Muqova kutilmoqda» holatida turadi.
 
 ---
 
@@ -219,27 +197,27 @@ Muqovani o'zingiz tayyorlab, rasm sifatida shu chatga yuboring (1080×1920, JPG/
 
 🤖 **Bot** — _text_
 
-🖼 Muqova qabul qilindi: «Suv qarzi bo'lsa, elektr to'lovi cheklanadi». GitHub va Buffer'ga tayyorlanmoqda.
+🖼 Muqovangiz qabul qilindi (o'zgartirilmasdan): «Jo'mrak suvi: 63% dan 83% ga». GitHub va Buffer qoralamalariga tayyorlanmoqda.
 
 ---
 
 🤖 **Bot** — _text_
 
-📤 **«Suv qarzi bo'lsa, elektr to'lovi cheklanadi» tayyor**
+📤 **«Jo'mrak suvi: 63% dan 83% ga»**
 • GitHub: GitHub ulanmagan: o'zgarish shu kompyuterda saqlandi (kutilmoqda)
-• Buffer qoralamalari: Instagram (Reels), YouTube (Shorts), LinkedIn (🧪 sinov rejimi: Buffer'ga yuborilmadi, faqat yozib qo'yildi)
-
-👉 **Buffer'da tasdiqlang**: qoralamalarni ochib, vaqtini belgilang — bot hech narsani o'zi joylamaydi.
+• 📝 **Buffer'da qoralama tayyor — tasdiqlab rejalashtirish sizda.**
+• Qoralamalar: Instagram (Reels), YouTube (Shorts), LinkedIn (🧪 sinov rejimi: Buffer'da haqiqatda yaratilmadi, faqat yozib qo'yildi)
+Bot hech narsani o'zi rejalashtirmaydi va chiqarmaydi.
 https://publish.buffer.com
-Reel efirga chiqqach, story uchun rasm va havolani yuboraman.
+Siz rejalashtirgan reel efirga chiqqach, story qoralamasini (sizning muqovangiz + havola) tayyorlayman.
 
 ---
 
 🤖 **Bot** — _photo_
 
-📱 **Storyni joylang** — «Suv qarzi bo'lsa, elektr to'lovi cheklanadi» efirda!
+📱 **Story qoralamasi tayyor — joylash sizda.** «Jo'mrak suvi: 63% dan 83% ga» efirda!
 Havola: https://www.instagram.com/reel/dry-run-example/
-Instagram'da: rasmni story qilib qo'ying → stiker → «Havola» → shu havolani joylang → Ulashish.
+Instagram'da: rasmni story qilib qo'ying → stiker → «Havola» → shu havolani qo'ying → Ulashish.
 Buffer'da story qoralamasi ham tayyor.
 
 
@@ -255,4 +233,4 @@ Tugmalar: `[✅ Storyni joyladim]`
 
 🤖 **Bot** — _text_
 
-🎉 Ajoyib! Reel va story joylandi. Keyingi mavzu tadqiqoti vaqtida boshlanadi.
+🎉 Rahmat! Reel tugadi. Keyingi mavzu tadqiqoti vaqtida boshlanadi.

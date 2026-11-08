@@ -1,98 +1,98 @@
 [
  {
   "part": "hook",
-  "kind": "image",
-  "file": "broll/01-hook.jpg",
+  "kind": "video",
+  "file": "broll/01-hook.webm",
   "provider": "Wikimedia Commons",
-  "title": "Stichting Onze Woning watermeter, Hillegersberg, Rotterdam (2020) 04.jpg",
-  "author": "Donald Trung Quoc Don (Chữ Hán: 徵國單) - Wikimedia Commons - © CC BY-SA 4.0 International.(Want to use this image?)Origina",
-  "license": "CC BY-SA 4.0",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Stichting_Onze_Woning_watermeter,_Hillegersberg,_Rotterdam_(2020)_04.jpg",
-  "seconds": null,
-  "query": "water meter apartment building"
+  "title": "20160923-AMS-LSC-9001 (Food Demo-Sweet Potato).webm",
+  "author": "USDAgov",
+  "license": "Public domain",
+  "source_url": "https://commons.wikimedia.org/wiki/File:20160923-AMS-LSC-9001_(Food_Demo-Sweet_Potato).webm",
+  "seconds": 125.558,
+  "query": "water running from tap"
  },
  {
   "part": "lead",
   "kind": "image",
   "file": "broll/02-lead.jpg",
   "provider": "Wikimedia Commons",
-  "title": "Trinkwasser-Wasserhahn.jpg",
-  "author": "Klaus Ohlenschläger",
+  "title": "LawrenceScarpa Cherokee 8268.jpg",
+  "author": "Calderoliver",
   "license": "CC BY-SA 3.0",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Trinkwasser-Wasserhahn.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:LawrenceScarpa_Cherokee_8268.jpg",
   "seconds": null,
-  "query": "tap water drinking glass"
+  "query": "kitchen faucet clean water"
  },
  {
   "part": "body1",
   "kind": "image",
   "file": "broll/03-body1.jpg",
   "provider": "Wikimedia Commons",
-  "title": "Main from S. - DPLA - 1ed5bf38d3ae68092752789a3cd8005b.jpg",
-  "author": "Brackett, J. Raymond",
-  "license": "Public domain",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Main_from_S._-_DPLA_-_1ed5bf38d3ae68092752789a3cd8005b.jpg",
+  "title": "Workers digging Cedar River Pipeline, 1899.jpg",
+  "author": "Anders Beer Wilse",
+  "license": "CC BY 2.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Workers_digging_Cedar_River_Pipeline,_1899.jpg",
   "seconds": null,
-  "query": "letter mailbox paper notice"
+  "query": "water pipeline construction workers"
  },
  {
   "part": "loop1",
   "kind": "image",
   "file": "broll/04-loop1.jpg",
   "provider": "Wikimedia Commons",
-  "title": "Lockheed T-33A-5-LO Shooting Star - DPLA - 57c3f6521ba79befddcc36fad09ddb79 (page 2).jpg",
-  "author": "Lockheed Aircraft Corporation",
+  "title": "National satin dress.jpg",
+  "author": "Bunyod Rustamov",
   "license": "CC0",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Lockheed_T-33A-5-LO_Shooting_Star_-_DPLA_-_57c3f6521ba79befddcc36fad09ddb79_(page_2).jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:National_satin_dress.jpg",
   "seconds": null,
-  "query": "person reading utility bill"
+  "query": "rural village Uzbekistan"
  },
  {
   "part": "body2",
   "kind": "image",
   "file": "broll/05-body2.jpg",
   "provider": "Wikimedia Commons",
-  "title": "Cabell County Courthouse.jpg",
-  "author": "JaGa",
-  "license": "CC BY-SA 4.0",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Cabell_County_Courthouse.jpg",
+  "title": "Amphitheater, theater, Republic of Karakalpakstan, Nukus.jpg",
+  "author": "Ayzadarich",
+  "license": "CC BY 4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Amphitheater,_theater,_Republic_of_Karakalpakstan,_Nukus.jpg",
   "seconds": null,
-  "query": "courthouse building documents"
+  "query": "Nukus Karakalpakstan"
  },
  {
   "part": "loop2",
   "kind": "image",
   "file": "broll/06-loop2.jpg",
   "provider": "Wikimedia Commons",
-  "title": "ATC Power Line and Radio Towers - panoramio.jpg",
-  "author": "Corey Coyle",
-  "license": "CC BY 3.0",
-  "source_url": "https://commons.wikimedia.org/wiki/File:ATC_Power_Line_and_Radio_Towers_-_panoramio.jpg",
+  "title": "Chilled Water Pipes In Basement Engineering Library Stacks (3623065197).jpg",
+  "author": "paul_houle",
+  "license": "CC BY-SA 2.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Chilled_Water_Pipes_In_Basement_Engineering_Library_Stacks_(3623065197).jpg",
   "seconds": null,
-  "query": "electricity meter power lines"
+  "query": "water pipes stacked"
  },
  {
   "part": "body3",
-  "kind": "image",
-  "file": "broll/07-body3.jpg",
+  "kind": "video",
+  "file": "broll/07-body3.webm",
   "provider": "Wikimedia Commons",
-  "title": "3785Holy Family Parish Church 18.jpg",
-  "author": "Judgefloro",
-  "license": "CC0",
-  "source_url": "https://commons.wikimedia.org/wiki/File:3785Holy_Family_Parish_Church_18.jpg",
-  "seconds": null,
-  "query": "family home city street"
+  "title": "Twyford waterworks steam engine.webm",
+  "author": "Geni",
+  "license": "CC BY-SA 4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Twyford_waterworks_steam_engine.webm",
+  "seconds": 10.36,
+  "query": "water treatment plant"
  },
  {
   "part": "cta",
   "kind": "image",
   "file": "broll/08-cta.jpg",
   "provider": "Wikimedia Commons",
-  "title": "Post service counters at China Post Minxing office-20240420.jpg",
-  "author": "Shwangtianyuan",
+  "title": "Woman Carrying Water Bucket.png",
+  "author": "Mofenyi Kesego",
   "license": "CC BY-SA 4.0",
-  "source_url": "https://commons.wikimedia.org/wiki/File:Post_service_counters_at_China_Post_Minxing_office-20240420.jpg",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Woman_Carrying_Water_Bucket.png",
   "seconds": null,
-  "query": "smartphone paying utility bill"
+  "query": "woman carrying water buckets"
  }
 ]

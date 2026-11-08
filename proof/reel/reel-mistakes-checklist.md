@@ -19,8 +19,3 @@ qo'shiladi (darslar bazasidan) va keyingi safar takrorlanmaydi.
 - [Render] Har render yangi _vN; eski versiya hech qachon ustidan yozilmaydi.
 - [Render] 8 qism chegarasidagi kadrlar tekshiriladi: qora, bo'sh yoki xira emas.
 - [Render] Muqovani bot qilmaydi — egasi yuboradi.
-
-## Darslardan (bot qilgan xatolar)
-
-- [Ssenariy] the on-screen title is longer than 45 characters (1 marta) — yechim: a corrective redraft naming the broken rules
-- [Ovoz] too_long: the recording is 64s; the limit is 61s (1 marta)

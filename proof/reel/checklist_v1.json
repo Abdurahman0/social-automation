@@ -11,7 +11,7 @@
    {
     "rule": "Har qismga haqiqiy B-roll",
     "ok": true,
-    "detail": "8 ta klip, 0 tasi video"
+    "detail": "8 ta klip, 2 tasi video"
    },
    {
     "rule": "Manba va litsenziya yozilgan",
@@ -36,12 +36,12 @@
    {
     "rule": "Ovoz uzunligi",
     "ok": true,
-    "detail": "60.8 soniya (kerak 45–60)"
+    "detail": "56.1 soniya (kerak 45–60)"
    },
    {
     "rule": "Ovoz matnga mos",
     "ok": true,
-    "detail": "83% so'z topildi"
+    "detail": "79% so'z topildi"
    }
   ]
  },
@@ -52,7 +52,7 @@
    {
     "rule": "Video uzunligi",
     "ok": true,
-    "detail": "61.6 soniya"
+    "detail": "56.9 soniya"
    },
    {
     "rule": "Format (H.264/AAC, 1080×1920)",
@@ -62,12 +62,12 @@
    {
     "rule": "Ovoz balandligi −14 LUFS",
     "ok": true,
-    "detail": "-14.1 LUFS"
+    "detail": "-13.9 LUFS"
    },
    {
     "rule": "Cho'qqi (true peak)",
     "ok": true,
-    "detail": "-2.2 dBTP"
+    "detail": "-1.9 dBTP"
    },
    {
     "rule": "Subtitr va ovoz sinxroni",
@@ -90,32 +90,32 @@
     "detail": "yaxshi"
    },
    {
-    "rule": "Kadr: Asosiy 1 (15.0s)",
+    "rule": "Kadr: Asosiy 1 (17.0s)",
     "ok": true,
     "detail": "yaxshi"
    },
    {
-    "rule": "Kadr: Ochiq savol 1 (20.0s)",
+    "rule": "Kadr: Ochiq savol 1 (24.6s)",
     "ok": true,
     "detail": "yaxshi"
    },
    {
-    "rule": "Kadr: Asosiy 2 (22.9s)",
+    "rule": "Kadr: Asosiy 2 (27.3s)",
     "ok": true,
     "detail": "yaxshi"
    },
    {
-    "rule": "Kadr: Ochiq savol 2 (38.0s)",
+    "rule": "Kadr: Ochiq savol 2 (37.5s)",
     "ok": true,
     "detail": "yaxshi"
    },
    {
-    "rule": "Kadr: Asosiy 3 (42.3s)",
+    "rule": "Kadr: Asosiy 3 (39.5s)",
     "ok": true,
     "detail": "yaxshi"
    },
    {
-    "rule": "Kadr: Chaqiriq (CTA) (55.4s)",
+    "rule": "Kadr: Chaqiriq (CTA) (49.1s)",
     "ok": true,
     "detail": "yaxshi"
    }

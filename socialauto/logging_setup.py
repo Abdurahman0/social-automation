@@ -12,7 +12,6 @@ _PATTERNS = [
     re.compile(r"ya29\.[A-Za-z0-9._-]+"),                  # Google OAuth access tokens
     re.compile(r"1//[A-Za-z0-9._-]{20,}"),                 # Google OAuth refresh tokens
     re.compile(r"GOCSPX-[A-Za-z0-9_-]+"),                  # Google OAuth client secrets
-    re.compile(r"(?i)(pollinations[^\s]*token=)[^\s&]+"),
     re.compile(r"EAA[A-Za-z0-9]{20,}"),                    # Meta (Facebook/Instagram) access tokens
     re.compile(r"(?i)(access_token=)[^\s&\"']+"),
     re.compile(r"(?i)(client_secret=)[^\s&\"']+"),

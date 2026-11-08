@@ -1,36 +1,36 @@
-# Suv qarzi bo'lsa, elektr to'lovi cheklanadi
+# Jo'mrak suvi: 63% dan 83% ga
 
-**Mavzu:** Suv qarzingiz bormi? 2027 yildan elektr uchun to'lov cheklanadi  
-**Asosiy fakt:** 2027 yil 1-yanvardan
+**Mavzu:** O'zbekistonda markazlashgan ichimlik suvi bilan ta'minlanish 2017-yildagi 63 foizdan 83 foizga oshdi  
+**Asosiy fakt:** 83 foiz
 
 ## Hook
-2027 yil 1-yanvardan suv qarzingiz bo'lsa, chiroq uchun pul to'lay olmay qolishingiz mumkin. Lekin darrov emas.
-> Infografika: **1-yanvar 2027** — Yangi qoida kuchga kiradi
+2017-yilda 63 foiz, bugun 83 foiz. O'zbekistonda jo'mrak suvi shuncha odamga yetib bordi.
+> Infografika: **63% → 83%** — Jo'mrak suvi bor aholi
 
 ## Kirish
-Bu Prezidentning 140-sonli farmoni. U ichimlik suvi va kanalizatsiya qarzi bor odamlarga tegishli.
-> Infografika: **140-son** — Prezident farmoni
+Gap markazlashgan ichimlik suvi haqida, ya'ni uyga quvur orqali keladigan suv. Raqamlar hukumatniki, Euronews yozdi.
 
 ## Asosiy 1
-Avval sizga yozma ogohlantirish keladi. Qarzni to'lash uchun 5 ish kuni beriladi.
-> Infografika: **5 ish kuni** — Qarzni to'lash muddati
+9 yilda 39 ming kilometr suv tarmog'i qurildi yoki rekonstruksiya qilindi, ya'ni eski quvur yangisiga almashtirildi.
+> Infografika: **39 000 km** — Yangi va yangilangan tarmoq
 
 ## Ochiq savol 1
-To'lamasangiz-chi? Keyingi qadam jiddiyroq.
+Lekin eng katta o'zgarish qayerda bo'ldi?
 
 ## Asosiy 2
-Keyin qarz notarius yoki sud orqali undiriladi. 1000 BHMgacha, ya'ni taxminan 440 million so'mgacha qarzni notarius undiradi. Kattasi sud orqali. Keyin ish Majburiy ijro byurosiga, ya'ni qarz undiruvchi davlat idorasiga o'tadi.
-> Infografika: **440 million so'm** — Notarius undiradigan chegara
+Qoraqalpog'iston, Nukus tumani. U yerda suv bilan ta'minlanish 68 foizdan 90 foizga chiqdi. 31 mingdan ortiq odam bundan foyda ko'rdi.
+> Infografika: **68% → 90%** — Nukus tumanida suv
 
 ## Ochiq savol 2
-Shundan keyingina elektr uchun to'lov cheklanadi. Lekin hammaga emas.
+Xo'sh, bu pul qayerdan keldi?
 
 ## Asosiy 3
-Ijtimoiy reyestrdagi oilalarga, ya'ni davlat yordami oladigan oilalarga bu qoida qo'llanmaydi. Cheklovni olish uchun qarz to'liq to'lanishi kerak. Chiqindi qarziga shu tartib 2025 yil avgustdan beri qo'llanyapti.
-> Infografika: **100%** — Qarz to'liq to'lanishi kerak
+Osiyo taraqqiyot banki 6 tuman uchun 145 million dollar qarz bermoqda. O'zbekiston hissasi bilan loyiha 172 million dollardan oshadi.
+> Infografika: **$145 mln** — Osiyo taraqqiyot banki qarzi
 
 ## Chaqiriq (CTA)
-Bu sizga nima degani? Suv qarzingizni hozir tekshiring. Videoni qarzi bor tanishingizga yuboring.
+Lekin hali har 6 kishidan biri uyida jo'mrak suvisiz yashaydi. Sizning uyingizda jo'mrak suvi bormi? Izohda yozing.
+> Infografika: **6 dan 1** — Hali jo'mrak suvisiz
 
 ## Manbalar
-- [Gazeta.uz, 2026-10-30](https://www.gazeta.uz/oz/2026/10/30/water/)
+- [Euronews](https://www.euronews.com/2026/11/02/now-thank-god-we-have-water-uzbekistans-tap-water-reaches-83-of-people-but-gaps-remain)

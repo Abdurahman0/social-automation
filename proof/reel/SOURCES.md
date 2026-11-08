@@ -2,11 +2,11 @@
 
 | Qism | Turi | Manba | Muallif | Litsenziya | Havola |
 |---|---|---|---|---|---|
-| hook | rasm | Wikimedia Commons | Donald Trung Quoc Don (Chữ Hán: 徵國單) - Wikimedia Commons - © CC BY-SA 4.0 International.(Want to use this image?)Origina | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Stichting_Onze_Woning_watermeter,_Hillegersberg,_Rotterdam_(2020)_04.jpg |
-| lead | rasm | Wikimedia Commons | Klaus Ohlenschläger | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Trinkwasser-Wasserhahn.jpg |
-| body1 | rasm | Wikimedia Commons | Brackett, J. Raymond | Public domain | https://commons.wikimedia.org/wiki/File:Main_from_S._-_DPLA_-_1ed5bf38d3ae68092752789a3cd8005b.jpg |
-| loop1 | rasm | Wikimedia Commons | Lockheed Aircraft Corporation | CC0 | https://commons.wikimedia.org/wiki/File:Lockheed_T-33A-5-LO_Shooting_Star_-_DPLA_-_57c3f6521ba79befddcc36fad09ddb79_(page_2).jpg |
-| body2 | rasm | Wikimedia Commons | JaGa | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Cabell_County_Courthouse.jpg |
-| loop2 | rasm | Wikimedia Commons | Corey Coyle | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:ATC_Power_Line_and_Radio_Towers_-_panoramio.jpg |
-| body3 | rasm | Wikimedia Commons | Judgefloro | CC0 | https://commons.wikimedia.org/wiki/File:3785Holy_Family_Parish_Church_18.jpg |
-| cta | rasm | Wikimedia Commons | Shwangtianyuan | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Post_service_counters_at_China_Post_Minxing_office-20240420.jpg |
+| hook | video | Wikimedia Commons | USDAgov | Public domain | https://commons.wikimedia.org/wiki/File:20160923-AMS-LSC-9001_(Food_Demo-Sweet_Potato).webm |
+| lead | rasm | Wikimedia Commons | Calderoliver | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:LawrenceScarpa_Cherokee_8268.jpg |
+| body1 | rasm | Wikimedia Commons | Anders Beer Wilse | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Workers_digging_Cedar_River_Pipeline,_1899.jpg |
+| loop1 | rasm | Wikimedia Commons | Bunyod Rustamov | CC0 | https://commons.wikimedia.org/wiki/File:National_satin_dress.jpg |
+| body2 | rasm | Wikimedia Commons | Ayzadarich | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Amphitheater,_theater,_Republic_of_Karakalpakstan,_Nukus.jpg |
+| loop2 | rasm | Wikimedia Commons | paul_houle | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Chilled_Water_Pipes_In_Basement_Engineering_Library_Stacks_(3623065197).jpg |
+| body3 | video | Wikimedia Commons | Geni | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Twyford_waterworks_steam_engine.webm |
+| cta | rasm | Wikimedia Commons | Mofenyi Kesego | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Woman_Carrying_Water_Bucket.png |

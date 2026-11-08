@@ -211,8 +211,17 @@ def acceptable(c: Candidate, used: set[str]) -> bool:
     return True
 
 
-def score(c: Candidate) -> float:
-    s = 2.0 if c.kind == "video" else 0.0
+def relevance(c: Candidate, query: str) -> float:
+    """Share of the query's words that appear in the clip's title (0..1)."""
+    want = {w for w in re.findall(r"[a-z]+", query.lower()) if len(w) > 2}
+    have = set(re.findall(r"[a-z]+", (c.title or "").lower()))
+    have |= {w[:-1] for w in have if w.endswith("s")}
+    return len(want & have) / len(want) if want else 0.0
+
+
+def score(c: Candidate, query: str = "") -> float:
+    s = 3.0 * relevance(c, query) if query else 0.0
+    s += 2.0 if c.kind == "video" else 0.0
     if c.width and c.height:
         s += 1.0 if c.height >= c.width else 0.3            # portrait fits 9:16 best
         s += min(1.0, min(c.width, c.height) / 1080)
@@ -262,7 +271,10 @@ def collect(parts: list[dict], workdir: Path, providers: list[Provider], session
                     except Exception as exc:     # noqa: BLE001 - one provider down: try the others
                         log.warning("B-roll search failed at %s: %s", p.name, exc)
                     time.sleep(pause)
-                cands = sorted((c for c in cands if acceptable(c, used)), key=score, reverse=True)
+                cands = [c for c in cands if acceptable(c, used)]
+                if any(relevance(c, query) > 0 for c in cands):          # on-topic clips only, when there are any
+                    cands = [c for c in cands if relevance(c, query) > 0]
+                cands = sorted(cands, key=lambda c: score(c, query), reverse=True)
                 for c in cands[:3]:
                     ext = ".mp4" if c.kind == "video" and ".webm" not in c.url else (".webm" if c.kind == "video" else ".jpg")
                     rel = f"broll/{i:02d}-{part['part']}{ext}"

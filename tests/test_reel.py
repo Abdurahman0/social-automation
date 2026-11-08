@@ -422,3 +422,11 @@ def test_slightly_long_take_is_sped_up_to_fit(app, tmp_path):
     assert app.store.video(vid)["status"] == "video_pending"
     rendered = app.workflow.reel_renderer.calls[-1]
     assert rendered["starts"][-1] < 60
+
+
+def test_broll_prefers_on_topic_clips():
+    from socialauto.reel.broll import relevance, score
+    on = Candidate("image", "u1", "Wikimedia Commons", "Water pipes repair in Tashkent", "A", "CC BY 4.0", "s", 1080, 1920)
+    off = Candidate("video", "u2", "Wikimedia Commons", "Food demo sweet potato", "A", "CC BY 4.0", "s", 1080, 1920, 10)
+    assert relevance(on, "water pipe repair") == 1.0 and relevance(off, "water pipe repair") == 0.0
+    assert score(on, "water pipe repair") > score(off, "water pipe repair")

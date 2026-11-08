@@ -1,13 +1,13 @@
 [     0s] STT: RubaiSTT
 [     0s] 1. Research: Claude + web search (Buffer not connected in the demo)
-[   136s]    5 topics; research file 2026-11-08-suv-qarzingiz-bormi-2027-yildan-elektr.md
-[   136s] 2. 8-part Uzbek script
-[   189s]    'Suv qarzi bo'lsa, elektr to'lovi cheklanadi', ~58.2s, rule problems: []
-[   190s] 3. Owner's voice = espeak-ng Uzbek TEST clip
-[   192s] 4. rubaiSTT + alignment, real B-roll, Remotion render, checklist
-[   330s]    voice 64.4s, coverage 83%; status voice_check
-[   639s]    status video_pending, version v1, checklist 22/22
-[   639s] 5. Owner approves -> cover -> git reels/ + Buffer drafts (dry-run)
-[   672s]    git: GitHub ulanmagan: o'zgarish shu kompyuterda saqlandi (kutilmoqda); drafts: ['instagram', 'youtube', 'linkedin']
-[   672s] 6. (simulated) the reel goes live in Buffer -> story step
-[   672s]    final status: posted
+[   132s]    5 topics; research file 2026-11-08-jomrakdan-suv-2017-yilda-63-endi.md
+[   132s] 2. 8-part Uzbek script
+[   155s]    'Jo'mrak suvi: 63% dan 83% ga', ~50.9s, rule problems: []
+[   155s] 3. Owner's voice = espeak-ng Uzbek TEST clip
+[   157s] 4. rubaiSTT + alignment, real B-roll, Remotion render, checklist
+[   484s]    voice 56.1s, coverage 79%; status video_pending
+[   491s]    status video_pending, version v1, checklist 22/22
+[   491s] 5. Owner approves -> cover -> git reels/ + Buffer drafts (dry-run)
+[   511s]    git: GitHub ulanmagan: o'zgarish shu kompyuterda saqlandi (kutilmoqda); drafts: ['instagram', 'youtube', 'linkedin']
+[   511s] 6. (simulated) the reel goes live in Buffer -> story step
+[   512s]    final status: done
