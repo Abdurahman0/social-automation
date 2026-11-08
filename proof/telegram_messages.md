@@ -21,26 +21,26 @@ Recorded by the dry-run demo (`scripts/demo.py`). The real bot token is an owner
 
 📝 **Yangi video g'oyasi** · 🧪 sinov rejimi
 
-**This bell has rung since 1840 on the same batteries, and nobody knows why 🔔**
+**This Oxford bell has rung since 1840 and nobody knows what powers it 🔔**
 
 📌 **Bu video nima haqida**
-• **Mavzu:** The Oxford Electric Bell, ringing on the same batteries since 1840
-• **Qisqacha:** The true story of the Oxford Electric Bell, which has rung about ten billion times on its original dry pile batteries. Nobody knows what's inside them. The twist: it sits behind glass, so you can barely hear it.
-• **Hook (birinchi gap):** There's a bell at Oxford that has been ringing since 1840, and nobody has ever changed its batteries.
-• **Kim uchun:** Curious adults 18-40 who love quirky science and history facts
-• **Uzunligi:** ~44 soniya
-• **Sarlavha:** This bell has rung since 1840 on the same batteries, and nobody knows why 🔔
-• **Heshteglar:** #OxfordElectricBell #sciencefacts #battery #physics #oxford #historyfacts
+• **Mavzu:** The Oxford Electric Bell, ringing since 1840
+• **Qisqacha:** A small bell in Oxford's Clarendon Laboratory has run on the same mystery batteries since 1840 and rung about ten billion times. The twist: nobody knows what's inside the batteries, because opening them would end the experiment.
+• **Hook (birinchi gap):** At Oxford there's a bell that has been ringing since eighteen forty, and nobody can hear it.
+• **Kim uchun:** Curious adults 18-40 who enjoy quirky science history and odd world records
+• **Uzunligi:** ~45 soniya
+• **Sarlavha:** This Oxford bell has rung since 1840 and nobody knows what powers it 🔔
+• **Heshteglar:** #OxfordElectricBell #sciencehistory #battery #physics #Oxford #weirdscience
 • **Chiqish vaqti:** 8-noyabr, 19:00 (Toshkent)
-• **Manba:** Wikipedia: Oxford Electric Bell, Smithsonian Magazine, Guinness World Records (via Wikipedia)
+• **Manba:** Smithsonian Magazine, University of Oxford, Clarendon Laboratory, Guinness World Records
 
 📜 **To'liq matn** (videoda aytiladigan so'zlar)
-1. There's a bell at Oxford that has been ringing since 1840, and nobody has ever changed its batteries.
-2. It sits in the Clarendon Laboratory, a physics lab at the University of Oxford.
-3. A tiny metal ball swings back and forth between two little bells, tapping each one in turn.
-4. Experts think it has rung about ten billion times. Guinness calls its power source the world's most durable battery.
-5. But here is the catch. No one knows exactly what's inside those batteries, because opening them would end the experiment.
-6. And the strangest part? It sits behind two layers of glass, so you can barely hear it. Follow for more quiet wonders.
+1. At Oxford there's a bell that has been ringing since eighteen forty, and nobody can hear it.
+2. It sits behind two layers of glass in a physics lab hallway, right where a professor set it up almost two centuries ago.
+3. Inside, a tiny metal ball swings between two little bells, pushed back and forth by electric charge.
+4. The power comes from the same two old batteries, called dry piles. They've kept it going for about ten billion rings.
+5. So what's inside those batteries? Nobody knows for sure.
+6. Because opening them would stop the bell for good. So scientists just wait for the day it goes quiet. Follow for more strange true stories.
 
 
 Tugmalar: `[✅ Tasdiqlash]` · `[🔄 Qayta yaratish]` · `[✏️ Tahrirlash]` · `[❌ Rad etish]`
@@ -63,12 +63,12 @@ Tugmalar: `[✅ Tasdiqlash]` · `[🔄 Qayta yaratish]` · `[✏️ Tahrirlash]`
 
 🎙 **Endi ovoz yozing** — quyidagi matnni o'z ovozingiz bilan o'qib, shu chatga yuboring.
 
-**This bell has rung since 1840 on the same batteries, and nobody knows why 🔔**
+**This Oxford bell has rung since 1840 and nobody knows what powers it 🔔**
 🕖 Chiqish vaqti: 8-noyabr, 19:00 (Toshkent)
-⏱ Mo'ljal: 30–45 soniya (~44 soniya), eng ko'pi 59 soniya.
+⏱ Mo'ljal: 30–45 soniya (~45 soniya), eng ko'pi 59 soniya.
 
 📜 **O'qiladigan matn:**
-There's a bell at Oxford that has been ringing since 1840, and nobody has ever changed its batteries. It sits in the Clarendon Laboratory, a physics lab at the University of Oxford. A tiny metal ball swings back and forth between two little bells, tapping each one in turn. Experts think it has rung about ten billion times. Guinness calls its power source the world's most durable battery. But here is the catch. No one knows exactly what's inside those batteries, because opening them would end the experiment. And the strangest part? It sits behind two layers of glass, so you can barely hear it. Follow for more quiet wonders.
+At Oxford there's a bell that has been ringing since eighteen forty, and nobody can hear it. It sits behind two layers of glass in a physics lab hallway, right where a professor set it up almost two centuries ago. Inside, a tiny metal ball swings between two little bells, pushed back and forth by electric charge. The power comes from the same two old batteries, called dry piles. They've kept it going for about ten billion rings. So what's inside those batteries? Nobody knows for sure. Because opening them would stop the bell for good. So scientists just wait for the day it goes quiet. Follow for more strange true stories.
 
 💡 **Maslahatlar:**
 • Jim xonada yozing (eshik-deraza yopiq, konditsioner/TV o'chiq).
@@ -88,7 +88,7 @@ Qabul qilinadi: ovozli xabar, audio fayl (mp3/m4a/wav/ogg), fayl sifatida audio,
 
 🤖 **Bot** — _text_
 
-🎙 Ovoz qabul qilindi: «This bell has rung since 1840 on the same batteries, and nobody knows why 🔔». Tozalanmoqda va matnga solishtirilmoqda — video tayyor bo'lgach, tasdiq uchun yuboraman.
+🎙 Ovoz qabul qilindi: «This Oxford bell has rung since 1840 and nobody knows what powers it 🔔». Tozalanmoqda va matnga solishtirilmoqda — video tayyor bo'lgach, tasdiq uchun yuboraman.
 
 ---
 
@@ -105,10 +105,10 @@ Qabul qilinadi: ovozli xabar, audio fayl (mp3/m4a/wav/ogg), fayl sifatida audio,
 
 🎬 **Video tayyor — tekshiring** · 🧪 sinov rejimi
 
-**Sarlavha:** This bell has rung since 1840 on the same batteries, and nobody knows why 🔔
-**Matn:** A bell in an Oxford physics lab has been ringing on the same batteries for over 180 years. Scientists still can't open them to find out why.
-**Heshteglar:** #OxfordElectricBell #sciencefacts #battery #physics #oxford #historyfacts
-⏱ 43 soniya · 🕖 8-noyabr, 19:00 (Toshkent)
+**Sarlavha:** This Oxford bell has rung since 1840 and nobody knows what powers it 🔔
+**Matn:** A bell at Oxford has run on the same batteries for about 186 years and rung around ten billion times. What's inside those batteries is still a mystery, and nobody wants to open them.
+**Heshteglar:** #OxfordElectricBell #sciencehistory #battery #physics #Oxford #weirdscience
+⏱ 41 soniya · 🕖 8-noyabr, 19:00 (Toshkent)
 
 Tasdiqlasangiz, YouTube va Instagram'ga joylanadi.
 
@@ -131,6 +131,6 @@ Tugmalar: `[✅ Tasdiqlash (vaqtida)]` · `[🚀 Hozir joylash]` · `[🔄 Qayta
 
 🤖 **Bot** — _text_
 
-🧪 **Sinov rejimi:** «This bell has rung since 1840 on the same batteries, and nobody knows why 🔔» joylangan deb yozildi (haqiqiy joylash bo'lmadi).
+🧪 **Sinov rejimi:** «This Oxford bell has rung since 1840 and nobody knows what powers it 🔔» joylangan deb yozildi (haqiqiy joylash bo'lmadi).
 ▶️ YouTube: ✓ (sinov yozuvi)
 📸 Instagram: ✓ (sinov yozuvi)

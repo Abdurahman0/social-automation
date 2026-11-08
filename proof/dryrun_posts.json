@@ -1,19 +1,18 @@
 [
  {
-  "recorded_at": "2026-11-08T05:53:27+00:00",
+  "recorded_at": "2026-11-08T06:24:23+00:00",
   "platform": "youtube",
-  "remote_id": "dryrun-yt-8f4335e0",
-  "marker": "574567e7e3f1",
-  "title": "This bell has rung since 1840 on the same batteries, and nobody knows why 🔔",
-  "description": "A bell in an Oxford physics lab has been ringing on the same batteries for over 180 years. Scientists still can't open them to find out why.\n\n#Shorts #OxfordElectricBell #sciencefacts #battery #physics #oxford #historyfacts",
+  "remote_id": "dryrun-yt-5b16f61d",
+  "marker": "ed75e5d7e1eb",
+  "title": "This Oxford bell has rung since 1840 and nobody knows what powers it 🔔",
+  "description": "A bell at Oxford has run on the same batteries for about 186 years and rung around ten billion times. What's inside those batteries is still a mystery, and nobody wants to open them.\n\n#Shorts #OxfordElectricBell #sciencehistory #battery #physics #Oxford #weirdscience",
   "tags": [
-   "OxfordElectricBell",
-   "sciencefacts",
+   "oxford electric bell",
+   "sciencehistory",
    "battery",
    "physics",
    "oxford",
-   "historyfacts",
-   "The Oxford Electric Bell, ringing on the",
+   "weirdscience",
    "shorts",
    "facts"
   ],
@@ -23,11 +22,11 @@
   "publish_at": null
  },
  {
-  "recorded_at": "2026-11-08T05:53:27+00:00",
+  "recorded_at": "2026-11-08T06:24:23+00:00",
   "platform": "instagram",
-  "remote_id": "dryrun-ig-e122e9d6",
-  "container": "dryrun-container-7c23d563",
-  "caption": "A bell in an Oxford physics lab has been ringing on the same batteries for over 180 years. Scientists still can't open them to find out why.\n\n#OxfordElectricBell #sciencefacts #battery #physics #oxford #historyfacts",
+  "remote_id": "dryrun-ig-eaf0a52f",
+  "container": "dryrun-container-413778ee",
+  "caption": "A bell at Oxford has run on the same batteries for about 186 years and rung around ten billion times. What's inside those batteries is still a mystery, and nobody wants to open them.\n\n#OxfordElectricBell #sciencehistory #battery #physics #Oxford #weirdscience",
   "video": "/home/abdurahmon/Desktop/social-automation/work/demo/data/videos/video_0001/render_01/video.mp4",
   "cover": "/home/abdurahmon/Desktop/social-automation/work/demo/data/videos/video_0001/render_01/cover_instagram.jpg",
   "share_to_feed": true,

@@ -1,10 +1,10 @@
 [     0s] 1. Claude proposes an idea and writes the script (real Claude Code CLI, account 1)
-[    27s]    idea: 'This bell has rung since 1840 on the same batteries, and nobody knows why 🔔' (110 words)
-[    27s] 2. Approval 1: the owner presses ✅ Tasdiqlash
-[    27s] 3. The owner records the transcript (TEST clip: tests/fixtures/sample_voice_demo.wav, made with Kokoro)
-[    57s]    bot: 🎙 Ovoz qabul qilindi: «This bell has rung since 1840 on the same batteries, and nobody kno
-[    57s] 4. Voice cleanup + Whisper + comparison, then render with free images + quality gate
-[   484s]    voice: 42.5s, coverage 99%, levels {'speech_db': -25.7, 'noise_db': -55.6, 'snr_db': 29.9, 'clipped': 0.0, 'seconds': 43.42}
-[   484s]    render: 43.4s, quality gate PASSED
-[   484s] 5. Approval 2: the owner presses 🚀 Hozir joylash
-[   484s]    video status: posted; posts: [('youtube', 'published'), ('instagram', 'published')]
+[    29s]    idea: 'This Oxford bell has rung since 1840 and nobody knows what powers it 🔔' (112 words)
+[    29s] 2. Approval 1: the owner presses ✅ Tasdiqlash
+[    29s] 3. The owner records the transcript (TEST clip: tests/fixtures/sample_voice_demo.wav, made with Kokoro)
+[    85s]    bot: 🎙 Ovoz qabul qilindi: «This Oxford bell has rung since 1840 and nobody knows what powers i
+[    85s] 4. Voice cleanup + Whisper + comparison, then render with free images + quality gate
+[   549s]    voice: 39.8s, coverage 96%, levels {'speech_db': -25.4, 'noise_db': -55.5, 'snr_db': 30.2, 'clipped': 0.0, 'seconds': 40.77}
+[   549s]    render: 40.7s, quality gate PASSED
+[   549s] 5. Approval 2: the owner presses 🚀 Hozir joylash
+[   549s]    video status: posted; posts: [('youtube', 'published'), ('instagram', 'published')]

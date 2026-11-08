@@ -1,50 +1,50 @@
 {
- "topic": "The Oxford Electric Bell, ringing on the same batteries since 1840",
- "hook": "There's a bell at Oxford that has been ringing since 1840, and nobody has ever changed its batteries.",
- "summary": "The true story of the Oxford Electric Bell, which has rung about ten billion times on its original dry pile batteries. Nobody knows what's inside them. The twist: it sits behind glass, so you can barely hear it.",
- "target_viewer": "Curious adults 18-40 who love quirky science and history facts",
- "title": "This bell has rung since 1840 on the same batteries, and nobody knows why 🔔",
+ "topic": "The Oxford Electric Bell, ringing since 1840",
+ "hook": "At Oxford there's a bell that has been ringing since eighteen forty, and nobody can hear it.",
+ "summary": "A small bell in Oxford's Clarendon Laboratory has run on the same mystery batteries since 1840 and rung about ten billion times. The twist: nobody knows what's inside the batteries, because opening them would end the experiment.",
+ "target_viewer": "Curious adults 18-40 who enjoy quirky science history and odd world records",
+ "title": "This Oxford bell has rung since 1840 and nobody knows what powers it 🔔",
  "thumbnail_text": "Ringing Since 1840",
- "caption": "A bell in an Oxford physics lab has been ringing on the same batteries for over 180 years. Scientists still can't open them to find out why.",
+ "caption": "A bell at Oxford has run on the same batteries for about 186 years and rung around ten billion times. What's inside those batteries is still a mystery, and nobody wants to open them.",
  "hashtags": [
   "OxfordElectricBell",
-  "sciencefacts",
+  "sciencehistory",
   "battery",
   "physics",
-  "oxford",
-  "historyfacts"
+  "Oxford",
+  "weirdscience"
  ],
  "scenes": [
   {
-   "narration": "There's a bell at Oxford that has been ringing since 1840, and nobody has ever changed its batteries.",
-   "visual": "Close-up photograph of a small antique brass bell under a glass dome on a wooden lab bench, soft warm window light, shallow depth of field, Victorian scientific instrument"
+   "narration": "At Oxford there's a bell that has been ringing since eighteen forty, and nobody can hear it.",
+   "visual": "Close-up of a small antique brass bell apparatus on a wooden base inside a glass case, in a dim old university hallway, warm side light, shallow depth of field, photographic"
   },
   {
-   "narration": "It sits in the Clarendon Laboratory, a physics lab at the University of Oxford.",
-   "visual": "Exterior photograph of an old stone university building with tall windows on an overcast morning, Oxford architecture, wide shot from street level, no signage"
+   "narration": "It sits behind two layers of glass in a physics lab hallway, right where a professor set it up almost two centuries ago.",
+   "visual": "Long quiet corridor of a historic stone university laboratory building, a small glass display case on a stand, soft daylight from tall windows, wide shot, photographic"
   },
   {
-   "narration": "A tiny metal ball swings back and forth between two little bells, tapping each one in turn.",
-   "visual": "Macro photograph of a tiny metal sphere hanging between two small brass bells, motion blur on the sphere, dark background, dramatic side lighting"
+   "narration": "Inside, a tiny metal ball swings between two little bells, pushed back and forth by electric charge.",
+   "visual": "Macro shot of a tiny metal clapper suspended between two small brass bells, slight motion blur, warm golden light, dark background, photographic"
   },
   {
-   "narration": "Experts think it has rung about ten billion times. Guinness calls its power source the world's most durable battery.",
-   "visual": "Photograph of two tall vertical cylindrical antique battery columns wrapped in aged material, standing upright on a wooden base, museum lighting, detailed texture"
+   "narration": "The power comes from the same two old batteries, called dry piles. They've kept it going for about ten billion rings.",
+   "visual": "Two tall vertical cylindrical antique batteries wrapped in aged brass and wax, standing beside the bells, museum-style lighting, close-up, photographic"
   },
   {
-   "narration": "But here is the catch. No one knows exactly what's inside those batteries, because opening them would end the experiment.",
-   "visual": "Scientist in a white lab coat leaning close to a glass case, peering at an antique device with a curious expression, dim laboratory, cool blue light"
+   "narration": "So what's inside those batteries? Nobody knows for sure.",
+   "visual": "A physicist in a lab coat leaning close to a glass case, studying the antique apparatus with a curious expression, soft lab lighting, medium shot, photographic"
   },
   {
-   "narration": "And the strangest part? It sits behind two layers of glass, so you can barely hear it. Follow for more quiet wonders.",
-   "visual": "Photograph of a hand gently touching a double glass case with a tiny bell inside, reflections on the glass, quiet empty lab corridor, soft golden light"
+   "narration": "Because opening them would stop the bell for good. So scientists just wait for the day it goes quiet. Follow for more strange true stories.",
+   "visual": "The antique bell apparatus behind glass at dusk, reflection of a window on the glass, quiet still mood, cinematic close-up, photographic"
   }
  ],
  "sources": [
-  "Wikipedia: Oxford Electric Bell",
   "Smithsonian Magazine",
-  "Guinness World Records (via Wikipedia)",
-  "Vice",
-  "The Electrochemical Society"
+  "University of Oxford, Clarendon Laboratory",
+  "Guinness World Records",
+  "ScienceAlert",
+  "Vice"
  ]
 }

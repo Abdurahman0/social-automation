@@ -9,7 +9,7 @@
   {
    "name": "duration",
    "ok": true,
-   "detail": "43.3s (voice 42.5s, limit 59s)"
+   "detail": "40.7s (voice 39.8s, limit 59s)"
   },
   {
    "name": "loudness",
@@ -19,7 +19,7 @@
   {
    "name": "true_peak",
    "ok": true,
-   "detail": "-3.0 dBTP (max -0.8)"
+   "detail": "-3.2 dBTP (max -0.8)"
   },
   {
    "name": "voice_not_clipped",
@@ -29,7 +29,7 @@
   {
    "name": "voice_not_too_quiet",
    "ok": true,
-   "detail": "recording speech level -26 dBFS (min -50)"
+   "detail": "recording speech level -25 dBFS (min -50)"
   },
   {
    "name": "caption_sync",
@@ -44,7 +44,7 @@
   {
    "name": "captions_inside_video",
    "ok": true,
-   "detail": "last caption ends 42.3s / 43.3s"
+   "detail": "last caption ends 39.6s / 40.7s"
   },
   {
    "name": "black_frames",
@@ -64,7 +64,7 @@
   {
    "name": "thumbnail_youtube_text_contrast",
    "ok": true,
-   "detail": "contrast 14.9:1 (min 4.5:1)"
+   "detail": "contrast 16.24:1 (min 4.5:1)"
   },
   {
    "name": "cover_instagram_file",
@@ -79,7 +79,7 @@
   {
    "name": "cover_instagram_text_contrast",
    "ok": true,
-   "detail": "contrast 15.73:1 (min 4.5:1)"
+   "detail": "contrast 11.44:1 (min 4.5:1)"
   },
   {
    "name": "cover_instagram_safe_zone",
