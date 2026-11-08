@@ -82,13 +82,18 @@ class Metrics:
             "SELECT day, value FROM account_daily WHERE platform=? AND metric=? AND day>=? AND day<=?",
             (platform, metric, start.isoformat(), end.isoformat()))}
 
+    def has_daily(self, platform: str, metric: str) -> bool:
+        return bool(self.db.query("SELECT 1 FROM account_daily WHERE platform=? AND metric=? LIMIT 1", (platform, metric)))
+
     def has_data(self, platform: str) -> bool:
         return bool(self.db.query("SELECT 1 FROM account_snapshots WHERE platform=? LIMIT 1", (platform,)))
 
     # --- series -------------------------------------------------------------------------------------------
     def views_by_day(self, platform: str, start: date, end: date) -> dict[str, float]:
         api = self.daily(platform, "views", start, end)
-        snap = daily_from_totals(self.snapshots(platform, "total_views"))
+        # The platform's own day values win. Where it reports days at all, the newest days it has not reported yet
+        # (data delay) stay empty instead of being guessed from partial-day snapshots.
+        snap = {} if self.has_daily(platform, "views") else daily_from_totals(self.snapshots(platform, "total_views"))
         out = {}
         d = start
         while d <= end:

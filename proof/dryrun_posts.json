@@ -1,0 +1,36 @@
+[
+ {
+  "recorded_at": "2026-11-08T05:53:27+00:00",
+  "platform": "youtube",
+  "remote_id": "dryrun-yt-8f4335e0",
+  "marker": "574567e7e3f1",
+  "title": "This bell has rung since 1840 on the same batteries, and nobody knows why 🔔",
+  "description": "A bell in an Oxford physics lab has been ringing on the same batteries for over 180 years. Scientists still can't open them to find out why.\n\n#Shorts #OxfordElectricBell #sciencefacts #battery #physics #oxford #historyfacts",
+  "tags": [
+   "OxfordElectricBell",
+   "sciencefacts",
+   "battery",
+   "physics",
+   "oxford",
+   "historyfacts",
+   "The Oxford Electric Bell, ringing on the",
+   "shorts",
+   "facts"
+  ],
+  "video": "/home/abdurahmon/Desktop/social-automation/work/demo/data/videos/video_0001/render_01/video.mp4",
+  "thumbnail": "/home/abdurahmon/Desktop/social-automation/work/demo/data/videos/video_0001/render_01/thumb_youtube.jpg",
+  "privacy": "public",
+  "publish_at": null
+ },
+ {
+  "recorded_at": "2026-11-08T05:53:27+00:00",
+  "platform": "instagram",
+  "remote_id": "dryrun-ig-e122e9d6",
+  "container": "dryrun-container-7c23d563",
+  "caption": "A bell in an Oxford physics lab has been ringing on the same batteries for over 180 years. Scientists still can't open them to find out why.\n\n#OxfordElectricBell #sciencefacts #battery #physics #oxford #historyfacts",
+  "video": "/home/abdurahmon/Desktop/social-automation/work/demo/data/videos/video_0001/render_01/video.mp4",
+  "cover": "/home/abdurahmon/Desktop/social-automation/work/demo/data/videos/video_0001/render_01/cover_instagram.jpg",
+  "share_to_feed": true,
+  "marker": ""
+ }
+]

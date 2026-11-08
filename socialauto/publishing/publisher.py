@@ -58,11 +58,20 @@ def instagram_caption(caption: str, tags: list[str]) -> str:
     return f"{caption}\n\n{hashtag_text(tags)}".strip()[:CAPTION_MAX]
 
 
+def split_camel(tag: str) -> str:
+    """"OxfordElectricBell" -> "oxford electric bell" (YouTube search tags are plain phrases)."""
+    import re
+    return " ".join(re.findall(r"[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])", tag)).lower() or tag.lower()
+
+
 def youtube_tags(tags: list[str], topic: str) -> list[str]:
+    import re
     out, seen = [], set()
-    for t in [*tags, topic, "shorts", "facts"]:
-        t = " ".join(str(t).replace("#", " ").split())[:40]
-        if t and t.lower() not in seen:
+    topic_words = re.sub(r"[^\w\s'-]", " ", topic).split()
+    short_topic = " ".join(topic_words[:5]) if len(" ".join(topic_words[:5])) <= 30 else ""
+    for t in [*(split_camel(x) for x in tags), short_topic, "shorts", "facts"]:
+        t = " ".join(re.sub(r"[#,<>\"]", " ", str(t)).split())
+        if t and len(t) <= 30 and t.lower() not in seen:
             seen.add(t.lower())
             out.append(t)
     return out[:20]
