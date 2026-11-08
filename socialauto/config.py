@@ -83,7 +83,7 @@ class ReelConfig:
     words_per_second: float = 2.2
     recent_posts: int = 30
     broll_providers: tuple[str, ...] = ("pexels", "pixabay", "commons")
-    remotion_concurrency: int = 2
+    remotion_concurrency: int = 1
     music_volume_db: float = -20
     publish_direct: bool = False               # fallback: direct YouTube/Instagram posting (off by default)
     live_check_minutes: int = 15

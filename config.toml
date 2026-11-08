@@ -77,7 +77,7 @@ stt_model = "models/rubaistt-medium-int8-ct2"   # rubaiSTT (= NavaiSTT v2), Uzbe
 words_per_second = 2.2
 recent_posts = 30                     # research never repeats the last N posts
 broll_providers = ["pexels", "pixabay", "commons"]   # pexels/pixabay only when their free keys are in .env
-remotion_concurrency = 2
+remotion_concurrency = 1           # one Chrome tab: fits the 3 GB cap with the bot
 music_volume_db = -20
 publish_direct = false                # fallback direct YouTube/Instagram posting (off: Buffer drafts are used)
 live_check_minutes = 15

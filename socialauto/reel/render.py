@@ -124,7 +124,8 @@ class ReelRenderer:
         # 2. Silent Remotion render.
         silent = work / f"render_v{version}.silent.mp4"
         cmd = [str(self.remotion_bin()), "render", "src/index.ts", "Reel", str(silent), f"--props={props_file}",
-               f"--public-dir={work}", f"--concurrency={self.concurrency}", "--muted", "--log=error"]
+               f"--public-dir={work}", f"--concurrency={self.concurrency}", "--muted", "--log=error",
+               "--disallow-parallel-encoding", "--offthreadvideo-cache-size-in-bytes=268435456"]   # law 9: low memory
         res = subprocess.run(cmd, cwd=self.root / "remotion", capture_output=True, text=True, timeout=3600)
         if res.returncode != 0 or not silent.exists():
             raise ReelRenderError(f"Remotion render failed: {(res.stderr or res.stdout)[-600:]}")
