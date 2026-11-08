@@ -97,7 +97,10 @@ def publish_git(repo: Path, reels_dir: Path, base: str, files: dict[str, Path], 
     if has_remote(repo):
         res = git(repo, "push", "origin", "HEAD:main", check=False)        # never --force
         pushed = res.returncode == 0
-        note = "GitHub'ga yuklandi" if pushed else f"GitHub'ga yuklab bo'lmadi: {res.stderr.strip()[:160]}"
+        if not pushed:                                                     # details to the log, not the UI (law 6)
+            logging.getLogger("socialauto.publish").warning("git push failed: %s", res.stderr.strip()[:300])
+        note = ("GitHub'ga yuklandi" if pushed else
+                "GitHub'ga yuklab bo'lmadi (ruxsat yoki internet yo'q): o'zgarish shu kompyuterda saqlandi")
     return GitResult(str(dest.relative_to(repo)), committed, pushed, lfs, note)
 
 
