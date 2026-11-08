@@ -1,0 +1,124 @@
+{
+ "before": {
+  "stage": "before",
+  "passed": true,
+  "checks": [
+   {
+    "rule": "8 qismli ssenariy qoidalari",
+    "ok": true,
+    "detail": "hammasi joyida"
+   },
+   {
+    "rule": "Har qismga haqiqiy B-roll",
+    "ok": true,
+    "detail": "8 ta klip, 0 tasi video"
+   },
+   {
+    "rule": "Manba va litsenziya yozilgan",
+    "ok": true,
+    "detail": "hammasida bor"
+   },
+   {
+    "rule": "Multfilm / 3D / AI rasm yo'q, ruxsat etilgan litsenziya",
+    "ok": true,
+    "detail": "joyida"
+   },
+   {
+    "rule": "Xavfsiz zona (pastki 20%, o'ng chet)",
+    "ok": true,
+    "detail": "matn xavfsiz zonada"
+   },
+   {
+    "rule": "Matnlar o'z qutisiga sig'adi",
+    "ok": true,
+    "detail": "sig'adi"
+   },
+   {
+    "rule": "Ovoz uzunligi",
+    "ok": true,
+    "detail": "60.8 soniya (kerak 45–60)"
+   },
+   {
+    "rule": "Ovoz matnga mos",
+    "ok": true,
+    "detail": "83% so'z topildi"
+   }
+  ]
+ },
+ "after": {
+  "stage": "after",
+  "passed": true,
+  "checks": [
+   {
+    "rule": "Video uzunligi",
+    "ok": true,
+    "detail": "61.6 soniya"
+   },
+   {
+    "rule": "Format (H.264/AAC, 1080×1920)",
+    "ok": true,
+    "detail": "h264/aac 1080×1920"
+   },
+   {
+    "rule": "Ovoz balandligi −14 LUFS",
+    "ok": true,
+    "detail": "-14.1 LUFS"
+   },
+   {
+    "rule": "Cho'qqi (true peak)",
+    "ok": true,
+    "detail": "-2.2 dBTP"
+   },
+   {
+    "rule": "Subtitr va ovoz sinxroni",
+    "ok": true,
+    "detail": "+0 ms"
+   },
+   {
+    "rule": "Qora kadrlar yo'q",
+    "ok": true,
+    "detail": "yo'q"
+   },
+   {
+    "rule": "Kadr: Hook (0.6s)",
+    "ok": true,
+    "detail": "yaxshi"
+   },
+   {
+    "rule": "Kadr: Kirish (8.4s)",
+    "ok": true,
+    "detail": "yaxshi"
+   },
+   {
+    "rule": "Kadr: Asosiy 1 (15.0s)",
+    "ok": true,
+    "detail": "yaxshi"
+   },
+   {
+    "rule": "Kadr: Ochiq savol 1 (20.0s)",
+    "ok": true,
+    "detail": "yaxshi"
+   },
+   {
+    "rule": "Kadr: Asosiy 2 (22.9s)",
+    "ok": true,
+    "detail": "yaxshi"
+   },
+   {
+    "rule": "Kadr: Ochiq savol 2 (38.0s)",
+    "ok": true,
+    "detail": "yaxshi"
+   },
+   {
+    "rule": "Kadr: Asosiy 3 (42.3s)",
+    "ok": true,
+    "detail": "yaxshi"
+   },
+   {
+    "rule": "Kadr: Chaqiriq (CTA) (55.4s)",
+    "ok": true,
+    "detail": "yaxshi"
+   }
+  ]
+ }
+}
