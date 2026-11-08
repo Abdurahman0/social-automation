@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 from conftest import (SAMPLE_VOICE, UZ_PARTS, FakeProvider, FileSession, dryrun_entries, run_all_jobs, topic,
+                      script_pending as script_pending_,
                       uz_script)
 from PIL import Image
 
@@ -403,3 +404,21 @@ def test_alignment_survives_mishearings_and_cyrillic():
     assert [w.text for w in a.words][:3] == ["Toshkentda", "suvning", "qirq"]     # the approved spelling is shown
     cyr = [Word(w, i * 0.5, i * 0.5 + 0.4) for i, w in enumerate("Тошкентда сувнинг қирқ фоизи".split())]
     assert align(["Toshkentda suvning qirq foizi"], cyr, 2).coverage == 1.0
+
+
+def test_slightly_long_take_is_sped_up_to_fit(app, tmp_path):
+    """A 62-66 s take: the owner says "continue" and the voice is sped up (max 1.15x) to fit 60 s."""
+    long = tmp_path / "sample_voice_66s.wav"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "5", "-i", str(SAMPLE_VOICE), "-t", "66",
+                    "-c", "copy", str(long)], check=True)
+    vid = script_pending_(app)
+    app.workflow.script_decision(app.store.pending_approval(vid, "script")["id"], "approve")
+    app.workflow.route_voice(app.workflow.save_raw_voice(long, "voice", ".wav"))
+    run_all_jobs(app)
+    assert app.store.video(vid)["status"] == "voice_check"                   # too long: the owner is asked
+    ok, _ = app.workflow.voice_check_decision(app.store.pending_approval(vid, "voice_check")["id"], "continue").__dict__.values()
+    assert ok
+    run_all_jobs(app)
+    assert app.store.video(vid)["status"] == "video_pending"
+    rendered = app.workflow.reel_renderer.calls[-1]
+    assert rendered["starts"][-1] < 60

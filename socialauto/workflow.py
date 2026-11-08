@@ -521,7 +521,7 @@ class Workflow:
         if duration > limit:
             factor = duration / (limit - 0.2)
             fast = path.with_name("voice_fit.wav")
-            from ..video import ffmpeg
+            from .video import ffmpeg
             ffmpeg.run([ffmpeg.binary("ffmpeg"), "-y", "-hide_banner", "-loglevel", "error", "-i", str(path), "-af",
                         f"atempo={factor:.4f}", str(fast)])
             words = [voice_mod.Word(w.text, w.start / factor, w.end / factor) for w in words]

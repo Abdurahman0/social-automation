@@ -78,7 +78,7 @@ def main() -> int:
     PROOF.mkdir(parents=True, exist_ok=True)
     root = prepare()
     settings = load_settings(root / "config.toml", ROOT / ".env", root=root)
-    settings = replace(settings, dry_run=True, allowed_user_ids=frozenset({1}), flow="owner_reel",
+    settings = replace(settings, dry_run=True, allowed_user_ids=frozenset({1}),
                        buffer_api_key="", pexels_api_key="", pixabay_api_key="")
     setup_logging(settings.logs_dir)
     app = build_app(settings)

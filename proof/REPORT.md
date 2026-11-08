@@ -46,7 +46,7 @@ Telegram'da bitta xabar va tugmalar bilan keladi. To'liq sinov (dry-run) natijal
 
 | Oqim qadami | Kim | Qayerda (kod) | Test / isbot |
 |---|---|---|---|
-| Buffer'dan IG statistikasi (ko'rish, ulashish, izoh, o'rtacha tomosha) | Bot | `reel/buffer.py` (`sent_posts`, `metric_summary`), `workflow.py` `buffer_insight` | `tests/test_reel.py` (Buffer mock), OWNER_TODO 9 (kalit) |
+| Buffer'dan IG statistikasi (ko'rish, ulashish, izoh, o'rtacha tomosha) | Bot | `reel/buffer.py` (`sent_posts`, `metric_summary`), `workflow.py` `buffer_insight` | `tests/test_reel.py` (Buffer mock), OWNER_TODO 4 (kalit) |
 | O'zbekiston suv/oqova suv yangiliklari, har raqam manbali | Bot | `reel/research.py`, `reel/writer.py` `research` (WebSearch) | `proof/reel/*-*.md` (tadqiqot fayli) |
 | Oxirgi 30 post va oldingi tadqiqotlar bilan takrorlanmaslik, faqat suv mavzusi | Bot | `research.dedupe`, `earlier_research_titles` | `test_research_dedupe_against_last_30_posts` |
 | `research/<sana>-....md`, 3–5 mavzu | Bot | `research.write_markdown` | `test_research_file_round_trip`, `proof/reel/` |
