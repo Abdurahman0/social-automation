@@ -65,7 +65,7 @@ def build_app(settings: Settings, *, claude=None, youtube=None, instagram=None, 
     db = Database(settings.db_path)
     db.migrate()
     clock = clock or utc_clock
-    store, jobs, kv, outbox = Store(db), JobQueue(db), KV(db), Outbox(db)
+    store, jobs, kv, outbox = Store(db), JobQueue(db, clock), KV(db), Outbox(db)
     lessons = Lessons(db, settings.data_dir / "lessons.md")
     budget = Budget(db, clock)
     if claude is None:

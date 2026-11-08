@@ -21,8 +21,12 @@ class Job:
 
 
 class JobQueue:
-    def __init__(self, db: Database):
+    def __init__(self, db: Database, clock=utcnow):
         self.db = db
+        self.clock = clock
+
+    def _now(self) -> str:
+        return iso(self.clock())
 
     def enqueue(
         self,
@@ -34,7 +38,7 @@ class JobQueue:
         max_attempts: int = 5,
     ) -> int | None:
         """Queue a job. Returns None if an identical job (same dedupe_key) is already pending or running."""
-        now = now_iso()
+        now = self._now()
         with self.db.tx() as conn:
             cur = conn.execute(
                 """INSERT OR IGNORE INTO jobs
@@ -58,7 +62,7 @@ class JobQueue:
 
     def claim_next(self, exclude: tuple[str, ...] = (), now: str | None = None) -> Job | None:
         """Oldest due job, skipping `exclude` kinds (e.g. Claude jobs while the usage limit is hit)."""
-        now = now or now_iso()
+        now = now or self._now()
         skip = f" AND kind NOT IN ({','.join('?' * len(exclude))})" if exclude else ""
         with self.db.tx() as conn:
             row = conn.execute(
@@ -93,7 +97,7 @@ class JobQueue:
         with self.db.tx() as conn:
             conn.execute(
                 "UPDATE jobs SET status='pending', run_after=?, last_error=?, updated_at=? WHERE id=?",
-                (iso(utcnow() + timedelta(seconds=delay_seconds)), error[:2000], now_iso(), job.id),
+                (iso(self.clock() + timedelta(seconds=delay_seconds)), error[:2000], self._now(), job.id),
             )
         return True
 
