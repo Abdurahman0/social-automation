@@ -1,0 +1,16 @@
+[Unit]
+Description=Social Automation — live analytics dashboard (http://localhost:8090)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Desktop/social-automation
+Environment=PYTHONUNBUFFERED=1
+ExecStart=%h/Desktop/social-automation/.venv/bin/python -m socialauto web
+Restart=always
+RestartSec=10
+MemoryMax=600M
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,139 @@
+"""Command line: `python -m socialauto <command>`.
+
+    run                 the Telegram bot service (approvals, voice intake, jobs, posting, analytics refresh)
+    web                 the dashboard (http://localhost:8090)
+    check               what is configured and what is missing (no secrets printed)
+    youtube-auth        connect the YouTube channel (browser consent, once)
+    instagram-connect   connect Instagram (paste a token from Graph API Explorer, once)
+    refresh-analytics   fetch statistics now
+    new [topic]         queue a new idea (same as /new in Telegram)
+"""
+
+from __future__ import annotations
+
+import argparse
+import getpass
+import json
+import logging
+import sys
+
+from .config import load_settings, set_config_value
+from .logging_setup import setup_logging
+
+log = logging.getLogger("socialauto")
+
+
+def cmd_run(settings) -> None:
+    from .analytics.collector import make_collector
+    from .app import build_app
+    from .telegram_bot import TelegramBot
+    if not settings.telegram_token or not settings.allowed_user_ids:
+        sys.exit("TELEGRAM_BOT_TOKEN and TELEGRAM_ALLOWED_USER_IDS must be set in .env (see docs/OWNER_TODO.md).")
+    app = build_app(settings)
+    collector = make_collector(settings, app.db, app.kv, app.clock)
+    log.info("Starting the bot (dry_run=%s, final_check=%s)", settings.dry_run, settings.final_check)
+    TelegramBot(app, collector).run()
+
+
+def cmd_web(settings) -> None:
+    from .web.server import serve
+    if not settings.dashboard_password:
+        log.warning("DASHBOARD_PASSWORD is not set in .env: nobody can log in until it is")
+    serve(settings)
+
+
+def cmd_check(settings) -> int:
+    import shutil
+
+    from .claude_client import ClaudeClient
+    ok = True
+
+    def line(good: bool, text: str) -> None:
+        nonlocal ok
+        ok = ok and good
+        print(("  ✔ " if good else "  ✘ ") + text)
+    print("Social Automation — check")
+    line(True, f"mode: {'DRY-RUN (nothing is really posted)' if settings.dry_run else 'LIVE'}; final check: {settings.final_check}")
+    line(bool(settings.telegram_token), "Telegram bot token in .env")
+    line(bool(settings.allowed_user_ids), "Telegram allowed user id(s) in .env")
+    line(bool(settings.dashboard_password), "dashboard password in .env")
+    status = ClaudeClient(settings.claude, settings.claude_workdir).auth_status()
+    line(bool(status.get("loggedIn")), f"Claude Code logged in (config dir {settings.claude.config_dir}, "
+                                       f"{status.get('subscriptionType') or status.get('authMethod') or 'unknown'})")
+    line(bool(shutil.which("ffmpeg")), "ffmpeg installed")
+    yt_secret = settings.resolve(settings.youtube.client_secret_file).exists()
+    yt_token = settings.resolve(settings.youtube.token_file).exists()
+    line(yt_token, f"YouTube connected{'' if yt_token else (' (client secret present: run youtube-auth)' if yt_secret else ' (owner step)')}")
+    ig = settings.resolve(settings.instagram.token_file).exists()
+    line(ig, "Instagram connected" + ("" if ig else " (owner step: instagram-connect)"))
+    line(bool(settings.meta_app_id and settings.meta_app_secret), "Meta app id/secret in .env (token auto-refresh)")
+    from .publishing.tunnel import TunnelError, cloudflared_binary
+    try:
+        cloudflared_binary(settings.root)
+        line(True, "cloudflared installed (temporary public links for Instagram)")
+    except TunnelError:
+        line(False, "cloudflared missing: scripts/install_cloudflared.sh")
+    return 0 if ok else 1
+
+
+def cmd_youtube_auth(settings) -> None:
+    from .publishing.youtube import GoogleYouTubeClient, authorize
+    secret = settings.resolve(settings.youtube.client_secret_file)
+    token = settings.resolve(settings.youtube.token_file)
+    authorize(secret, token)
+    channel = GoogleYouTubeClient(secret, token).channel()
+    set_config_value(settings.root / "config.toml", "youtube", "expected_channel_id", json.dumps(channel["id"]))
+    print(f"YouTube connected: {channel['snippet']['title']}. Uploads will only ever go to this channel.")
+
+
+def cmd_instagram_connect(settings) -> None:
+    from .publishing.instagram import connect
+    if not (settings.meta_app_id and settings.meta_app_secret):
+        sys.exit("Put META_APP_ID and META_APP_SECRET into .env first (docs/OWNER_TODO.md).")
+    token = getpass.getpass("Paste the token from Graph API Explorer (it is not shown): ").strip()
+
+    def choose(pages):
+        for i, p in enumerate(pages, start=1):
+            print(f"  {i}. {p.get('name')} → @{p['instagram_business_account'].get('username', '?')}")
+        k = input("Which one? [1]: ").strip() or "1"
+        return pages[int(k) - 1]
+    info = connect(token, settings.meta_app_id, settings.meta_app_secret, settings.instagram.graph_version,
+                   settings.resolve(settings.instagram.token_file), choose=choose)
+    print(f"Instagram connected: @{info['username']} (Page: {info['page_name']}). The token renews itself automatically.")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m socialauto")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    for name in ("run", "web", "check", "youtube-auth", "instagram-connect", "refresh-analytics"):
+        sub.add_parser(name)
+    p_new = sub.add_parser("new")
+    p_new.add_argument("topic", nargs="*")
+    args = parser.parse_args(argv)
+    settings = load_settings()
+    setup_logging(settings.logs_dir, filename="web.log" if args.cmd == "web" else "socialauto.log")
+    if args.cmd == "run":
+        cmd_run(settings)
+    elif args.cmd == "web":
+        cmd_web(settings)
+    elif args.cmd == "check":
+        return cmd_check(settings)
+    elif args.cmd == "youtube-auth":
+        cmd_youtube_auth(settings)
+    elif args.cmd == "instagram-connect":
+        cmd_instagram_connect(settings)
+    elif args.cmd == "refresh-analytics":
+        from .analytics.collector import make_collector
+        from .app import build_app
+        app = build_app(settings)
+        alerts = make_collector(settings, app.db, app.kv, app.clock).refresh(force_reports=True)
+        print("done" + (f"; problems: {[a[0] for a in alerts]}" if alerts else ""))
+    elif args.cmd == "new":
+        from .app import build_app
+        app = build_app(settings)
+        print("queued" if app.workflow.request_new(" ".join(args.topic) or None) else "an idea is already being written")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
