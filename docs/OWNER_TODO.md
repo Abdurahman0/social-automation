@@ -70,7 +70,7 @@ Hozir: **"surprising facts & mini-stories"** (inglizcha, 30–45 soniya, har kun
 O'zgartirish uchun `config.toml` dagi bitta qator: `[content] niche = "..."` (masalan `"space and astronomy facts"`).
 Keyin: `systemctl --user restart social-automation`.
 
-## 7. Ovozni qanday yozish va yuborish
+## 7. Ovozni qanday yozish va yuborish (o'zbekcha matn, 45–60 soniya)
 Har bir tasdiqlangan ssenariydan keyin bot sizga o'qiladigan matnni yuboradi. Shunchaki:
 - **Jim xonada** (eshik-deraza yopiq, TV/konditsioner o'chiq) yozing.
 - Telefonni og'izdan **15–20 sm** uzoqlikda tuting, baqirmang va pichirlamang.
@@ -85,6 +85,40 @@ Har bir tasdiqlangan ssenariydan keyin bot sizga o'qiladigan matnni yuboradi. Sh
 3. `systemctl --user restart social-automation`
 Sinov rejimida berilgan tasdiqlar haqiqiy joylashga **o'tmaydi** — bot ularni qayta tasdiqlashga yuboradi.
 
-## 9. GitHub repo
+## 9. Buffer API kaliti (5 daqiqa) — reel oqimi uchun
+Bot Buffer'da Instagram, YouTube va LinkedIn uchun **qoralama** (draft) yaratadi, statistikani o'qiydi va reel efirga
+chiqqanini aniqlaydi. U hech narsani o'zi joylamaydi yoki vaqt belgilamaydi.
+1. https://publish.buffer.com → **Settings → API** → **Create API key** (personal key). Buffer'ning bepul tarifida ham bor.
+2. `.env` ga yozing: `BUFFER_API_KEY=<kalit>`
+3. Buffer'da **Instagram (Business/Creator)**, **YouTube** va **LinkedIn** kanallari ulangan bo'lsin (Buffer → Channels).
+4. `systemctl --user restart social-automation`
+Kalit bo'lmasa: tadqiqot statistikasiz ishlaydi va qoralamalar yaratilmaydi (bot buni Telegram'da aytadi).
+Sinov rejimida (`dry_run = true`) qoralamalar Buffer'ga yuborilmaydi — faqat `data/dryrun_posts.json` ga yoziladi.
+
+## 10. Bepul video manbalari kalitlari (ixtiyoriy, 5 daqiqa)
+Hozir B-roll Wikimedia Commons'dan olinadi (kalitsiz, litsenziyasi yozib boriladi). Ko'proq va sifatliroq vertikal
+videolar uchun ikkita bepul kalit qo'shing:
+- Pexels: https://www.pexels.com/api/ → **Your API Key** → `.env`: `PEXELS_API_KEY=...`
+- Pixabay: https://pixabay.com/api/docs/ (kirgandan keyin sahifada kalit ko'rinadi) → `.env`: `PIXABAY_API_KEY=...`
+Mixkit ishlatilmaydi (API yo'q, avtomatik yuklab olishga ruxsat aniq emas). UzA rasmlari ishlatilmaydi (ruxsat kerak) —
+agar UzA bilan kelishuvingiz bo'lsa, ayting.
+
+## 11. NavaiSTT va `align_voice.py` (agar sizda bo'lsa)
+Bu kompyuterda ular yo'q edi. Bot hozir **rubaiSTT** (NavaiSTT'ning yangi nomi, o'sha muallif, o'zbekcha Whisper-medium,
+bepul, Apache-2.0) bilan ishlaydi va so'zlarni tasdiqlangan matnga moslaydi. Agar sizda o'zingizning NavaiSTT modelingiz
+yoki `align_voice.py` faylingiz bo'lsa, ularni `~/Desktop/social-automation/owner_files/` papkasiga tashlang — men
+ularni ulayman (modelni `config.toml` dagi `[reel] stt_model` qatoriga yozish kifoya).
+
+## 12. Caption uslubi (Buffer ulanmaguncha)
+Bot sizning uslubingizni Buffer'dagi oldingi postlaringizdan o'rganadi. Buffer ulanguncha umumiy uslub ishlatiladi. Tezroq
+o'rgatmoqchi bo'lsangiz, 3–5 ta yoqqan caption'ingizni `data/style/caption_style.md` ga joylang.
+
+## 13. Remotion litsenziyasi (bitta savol)
+Remotion yakka shaxs va 3 kishigacha bo'lgan kompaniyalar uchun bepul. Agar bu kanal 4+ xodimli kompaniyaniki bo'lsa,
+ayting — unda Remotion Company License kerak bo'ladi (pullik; sizning roziligingizsiz hech narsa sotib olinmaydi).
+
+## 14. GitHub repo
 GitHub'da bo'sh repo oching va havolasini yuboring (masalan `git@github.com:<siz>/social-automation.git`).
-Men `main` ga push qilaman (force-push hech qachon).
+Men `main` ga push qilaman (force-push hech qachon). Tasdiqlangan har bir reel `reels/<sana>-<mavzu>/` papkasiga
+(video, muqova, tadqiqot, ssenariy, manbalar) yuklanadi; 50 MB dan katta video Git LFS bilan. Repo ulanguncha bular shu
+kompyuterda saqlanadi va saytda «kutilmoqda» deb ko'rinadi.
