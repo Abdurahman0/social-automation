@@ -47,7 +47,10 @@ DEFAULT_STYLE = ("Uzbek (Latin). Short first line that repeats the hook with one
 
 
 def git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=check, timeout=600)
+    import os
+    env = dict(os.environ)
+    env["PATH"] = f"{repo / 'bin'}{os.pathsep}{env.get('PATH', '')}"      # git-lfs lives in ./bin (install_git_lfs.sh)
+    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=check, timeout=600, env=env)
 
 
 def has_remote(repo: Path) -> bool:

@@ -7,7 +7,7 @@ Wants=network-online.target
 Type=simple
 WorkingDirectory=%h/Desktop/social-automation
 Environment=PYTHONUNBUFFERED=1
-Environment=PATH=%h/Desktop/social-automation/.venv/bin:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PATH=%h/Desktop/social-automation/bin:%h/Desktop/social-automation/.venv/bin:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 UnsetEnvironment=ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN CLAUDE_CONFIG_DIR
 ExecStart=%h/Desktop/social-automation/.venv/bin/python -m socialauto run
 Restart=always
