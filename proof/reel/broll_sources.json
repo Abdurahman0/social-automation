@@ -1,0 +1,98 @@
+[
+ {
+  "part": "hook",
+  "kind": "image",
+  "file": "broll/01-hook.jpg",
+  "provider": "Wikimedia Commons",
+  "title": "Stichting Onze Woning watermeter, Hillegersberg, Rotterdam (2020) 04.jpg",
+  "author": "Donald Trung Quoc Don (Chữ Hán: 徵國單) - Wikimedia Commons - © CC BY-SA 4.0 International.(Want to use this image?)Origina",
+  "license": "CC BY-SA 4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Stichting_Onze_Woning_watermeter,_Hillegersberg,_Rotterdam_(2020)_04.jpg",
+  "seconds": null,
+  "query": "water meter apartment building"
+ },
+ {
+  "part": "lead",
+  "kind": "image",
+  "file": "broll/02-lead.jpg",
+  "provider": "Wikimedia Commons",
+  "title": "Trinkwasser-Wasserhahn.jpg",
+  "author": "Klaus Ohlenschläger",
+  "license": "CC BY-SA 3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Trinkwasser-Wasserhahn.jpg",
+  "seconds": null,
+  "query": "tap water drinking glass"
+ },
+ {
+  "part": "body1",
+  "kind": "image",
+  "file": "broll/03-body1.jpg",
+  "provider": "Wikimedia Commons",
+  "title": "Main from S. - DPLA - 1ed5bf38d3ae68092752789a3cd8005b.jpg",
+  "author": "Brackett, J. Raymond",
+  "license": "Public domain",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Main_from_S._-_DPLA_-_1ed5bf38d3ae68092752789a3cd8005b.jpg",
+  "seconds": null,
+  "query": "letter mailbox paper notice"
+ },
+ {
+  "part": "loop1",
+  "kind": "image",
+  "file": "broll/04-loop1.jpg",
+  "provider": "Wikimedia Commons",
+  "title": "Lockheed T-33A-5-LO Shooting Star - DPLA - 57c3f6521ba79befddcc36fad09ddb79 (page 2).jpg",
+  "author": "Lockheed Aircraft Corporation",
+  "license": "CC0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Lockheed_T-33A-5-LO_Shooting_Star_-_DPLA_-_57c3f6521ba79befddcc36fad09ddb79_(page_2).jpg",
+  "seconds": null,
+  "query": "person reading utility bill"
+ },
+ {
+  "part": "body2",
+  "kind": "image",
+  "file": "broll/05-body2.jpg",
+  "provider": "Wikimedia Commons",
+  "title": "Cabell County Courthouse.jpg",
+  "author": "JaGa",
+  "license": "CC BY-SA 4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Cabell_County_Courthouse.jpg",
+  "seconds": null,
+  "query": "courthouse building documents"
+ },
+ {
+  "part": "loop2",
+  "kind": "image",
+  "file": "broll/06-loop2.jpg",
+  "provider": "Wikimedia Commons",
+  "title": "ATC Power Line and Radio Towers - panoramio.jpg",
+  "author": "Corey Coyle",
+  "license": "CC BY 3.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:ATC_Power_Line_and_Radio_Towers_-_panoramio.jpg",
+  "seconds": null,
+  "query": "electricity meter power lines"
+ },
+ {
+  "part": "body3",
+  "kind": "image",
+  "file": "broll/07-body3.jpg",
+  "provider": "Wikimedia Commons",
+  "title": "3785Holy Family Parish Church 18.jpg",
+  "author": "Judgefloro",
+  "license": "CC0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:3785Holy_Family_Parish_Church_18.jpg",
+  "seconds": null,
+  "query": "family home city street"
+ },
+ {
+  "part": "cta",
+  "kind": "image",
+  "file": "broll/08-cta.jpg",
+  "provider": "Wikimedia Commons",
+  "title": "Post service counters at China Post Minxing office-20240420.jpg",
+  "author": "Shwangtianyuan",
+  "license": "CC BY-SA 4.0",
+  "source_url": "https://commons.wikimedia.org/wiki/File:Post_service_counters_at_China_Post_Minxing_office-20240420.jpg",
+  "seconds": null,
+  "query": "smartphone paying utility bill"
+ }
+]

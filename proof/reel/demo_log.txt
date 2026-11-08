@@ -1,0 +1,13 @@
+[     0s] STT: RubaiSTT
+[     0s] 1. Research: Claude + web search (Buffer not connected in the demo)
+[   136s]    5 topics; research file 2026-11-08-suv-qarzingiz-bormi-2027-yildan-elektr.md
+[   136s] 2. 8-part Uzbek script
+[   189s]    'Suv qarzi bo'lsa, elektr to'lovi cheklanadi', ~58.2s, rule problems: []
+[   190s] 3. Owner's voice = espeak-ng Uzbek TEST clip
+[   192s] 4. rubaiSTT + alignment, real B-roll, Remotion render, checklist
+[   330s]    voice 64.4s, coverage 83%; status voice_check
+[   639s]    status video_pending, version v1, checklist 22/22
+[   639s] 5. Owner approves -> cover -> git reels/ + Buffer drafts (dry-run)
+[   672s]    git: GitHub ulanmagan: o'zgarish shu kompyuterda saqlandi (kutilmoqda); drafts: ['instagram', 'youtube', 'linkedin']
+[   672s] 6. (simulated) the reel goes live in Buffer -> story step
+[   672s]    final status: posted

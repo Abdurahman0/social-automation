@@ -1,0 +1,9 @@
+Reel: Suv qarzi bo'lsa, elektr to'lovi cheklanadi (2026-11-08)
+
+ .gitattributes                                     |   1 +
+ ...1-08-suv-qarzingiz-bormi-2027-yildan-elektr.mp4 | Bin 0 -> 61779548 bytes
+ ...uv-qarzingiz-bormi-2027-yildan-elektr_cover.jpg | Bin 0 -> 119552 bytes
+ .../SOURCES.md                                     |  12 ++++
+ .../research.md                                    |  67 +++++++++++++++++++++
+ .../script.md                                      |  36 +++++++++++
+ 6 files changed, 116 insertions(+)
