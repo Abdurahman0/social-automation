@@ -133,3 +133,9 @@ def test_only_owner_kinds_are_sent(app):
     asyncio.run(bot.deliver_outbox())
     assert bot.bot.sent == ["🔑 login"]
     assert not re.search(r"internal", " ".join(bot.bot.sent))
+
+
+def test_sources_are_shown_as_names_not_links():
+    from socialauto.telegram_bot import source_name
+    assert source_name("Smithsonian Magazine: The Mystery of the Bell (https://www.smithsonianmag.com/x)") == "Smithsonian Magazine"
+    assert source_name("https://example.com/only-a-link") == ""

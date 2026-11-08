@@ -103,6 +103,12 @@ def seconds_uz(s: float) -> str:
     return f"{s // 60} daq {s % 60} soniya" if s >= 60 else f"{s} soniya"
 
 
+def source_name(text: str) -> str:
+    """A source as a readable name: links and long titles are cut ("Smithsonian Magazine: The Mystery..." -> name)."""
+    text = re.sub(r"\(?https?://\S+\)?", "", str(text)).strip(" ,;:-")
+    return text.split(":")[0].strip()[:60]
+
+
 # --- message texts (pure functions, tested) -------------------------------------------------------------------------
 
 def script_message(script: dict, slot: str | None, dry_run: bool, feedback: str | None = None,
@@ -124,8 +130,9 @@ def script_message(script: dict, slot: str | None, dry_run: bool, feedback: str 
     ]
     if slot:
         parts.append(f"• <b>Chiqish vaqti:</b> {e(slot)} (Toshkent)")
-    if script.get("sources"):
-        parts.append(f"• <b>Manba:</b> {e(', '.join(script['sources'][:3]))}")
+    sources = [s for s in (source_name(x) for x in script.get("sources", [])) if s]
+    if sources:
+        parts.append(f"• <b>Manba:</b> {e(', '.join(sources[:3]))}")
     if feedback and feedback not in ("yangi g'oya", "egasining ovozidan"):
         parts.append(f"\n✏️ <b>Hisobga olingan izoh:</b> {e(feedback)}")
     parts.append("\n📜 <b>To'liq matn</b>" + (" (siz aytgan so'zlar)" if from_voice else " (videoda aytiladigan so'zlar)"))

@@ -245,7 +245,7 @@ img { display: block; max-width: 100%; }
 .ext svg { width: 16px; height: 16px; flex: none; }
 
 /* ---------- pipeline ---------- */
-.board { display: grid; grid-template-columns: repeat(6, minmax(220px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 8px;
+.board { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; overflow-x: auto; padding-bottom: 8px;
   scroll-snap-type: x mandatory; align-items: start; }
 .col { background: rgba(255, 255, 255, .02); border: 1px solid var(--hairline); border-radius: var(--radius); padding: 14px; min-width: 0;
   scroll-snap-align: start; }

@@ -252,6 +252,16 @@ def main() -> int:
         seed_fixture(s2)
         fixed = lambda: datetime(2026, 11, 8, 12, tzinfo=timezone.utc)   # noqa: E731
         shoot(start_server(s2, clock=fixed), PROOF / "layout-test", report, "layout-test")
+    chat = PROOF / "telegram_chat.html"
+    if chat.exists():                       # the demo's recorded Telegram messages, rendered like the app
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch(channel="chrome", headless=True, args=["--disable-gpu", "--no-sandbox"])
+            page = browser.new_page(viewport={"width": 480, "height": 900}, device_scale_factor=2)
+            page.goto(chat.as_uri())
+            page.wait_for_timeout(500)
+            page.screenshot(path=str(PROOF / "telegram_chat.png"), full_page=True)
+            browser.close()
     (PROOF / "layout_check.json").write_text(json.dumps(report, indent=1), encoding="utf-8")
     bad = [k for k, v in report.items() if not v["ok"]]
     print("layout check:", "all OK" if not bad else f"problems in {bad}")

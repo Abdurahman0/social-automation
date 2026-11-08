@@ -38,7 +38,7 @@ SCRIPT_SCHEMA: dict[str, Any] = {
         "caption": {"type": "string", "description": "1-3 sentence post caption / description, no hashtags"},
         "hashtags": {"type": "array", "items": {"type": "string"}, "minItems": 3, "maxItems": 6},
         "sources": {"type": "array", "items": {"type": "string"},
-                    "description": "where the fact comes from (publication / institution names)"},
+                    "description": "where the fact comes from: publication or institution names only, no URLs"},
         "scenes": {
             "type": "array", "minItems": 3, "maxItems": 10,
             "items": {"type": "object", "additionalProperties": False, "required": ["narration", "visual"],
