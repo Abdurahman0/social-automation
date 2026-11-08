@@ -71,7 +71,7 @@ def check_token(secret: bytes, password: str, token: str | None, now: float | No
 
 
 def create_app(settings: Settings, db: Database | None = None, collector: Collector | None = None,
-               clock=None) -> FastAPI:
+               clock=None, claude_dir: Path | None = None, repo_dir: Path | None = None) -> FastAPI:
     db = db or Database(settings.db_path)
     db.migrate()
     kv, store = KV(db), Store(db)
@@ -235,6 +235,19 @@ def create_app(settings: Settings, db: Database | None = None, collector: Collec
         finally:
             refresh_lock.release()
         return {"ok": True, "skipped": False}
+
+    # --- skills and repo (read-only views of this computer) -----------------------------------------------
+    @app.get("/api/skills")
+    def skills(request: Request) -> dict:
+        authed(request)
+        from .skills import cached_scan
+        return cached_scan(claude_dir or settings.claude.config_dir, repo_dir or settings.root)
+
+    @app.get("/api/repo")
+    def repo(request: Request) -> dict:
+        authed(request)
+        from .repo import status as repo_status
+        return repo_status(repo_dir or settings.root)
 
     # --- media --------------------------------------------------------------------------------------------
     @app.get("/media/thumb/{key}")
