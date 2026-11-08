@@ -110,10 +110,17 @@ class Commons:
             if kind == "image" and mime not in ("image/jpeg", "image/png"):
                 continue
             url = info.get("url") if kind == "video" else (info.get("thumburl") or info.get("url"))
+            url = (url or "").split("?", 1)[0] or None              # drop tracking parameters
+            alt = None
+            if kind == "video" and url and (info.get("height") or 0) > 1080 and "/commons/" in url:
+                # Commons keeps 720p transcodes: much lighter to download and decode than a 4K original
+                head, name = url.rsplit("/", 1)
+                alt = head.replace("/commons/", "/commons/transcoded/") + f"/{name}/{name}.720p.vp9.webm"
             out.append(Candidate(kind, url, self.name, page.get("title", "").replace("File:", ""),
                                  _strip_html((meta.get("Artist") or {}).get("value", "")) or "Wikimedia Commons",
                                  lic, info.get("descriptionurl", ""), info.get("width", 0), info.get("height", 0),
-                                 float(info["duration"]) if info.get("duration") else None, info.get("size")))
+                                 float(info["duration"]) if info.get("duration") else None, info.get("size"),
+                                 {"alt_url": alt} if alt else {}))
         return out
 
 
@@ -195,7 +202,7 @@ def acceptable(c: Candidate, used: set[str]) -> bool:
         return False
     if AI_WORDS.search(c.title or ""):
         return False                       # no illustrations, renders, maps or AI images
-    if c.size and c.size > MAX_BYTES:
+    if c.size and c.size > MAX_BYTES and not c.extra.get("alt_url"):
         return False
     if c.kind == "video" and c.seconds is not None and c.seconds < 3:
         return False
@@ -260,7 +267,12 @@ def collect(parts: list[dict], workdir: Path, providers: list[Provider], session
                     ext = ".mp4" if c.kind == "video" and ".webm" not in c.url else (".webm" if c.kind == "video" else ".jpg")
                     rel = f"broll/{i:02d}-{part['part']}{ext}"
                     try:
-                        download(c.url, workdir / rel, s)
+                        try:
+                            download(c.extra.get("alt_url") or c.url, workdir / rel, s)
+                        except Exception:         # noqa: BLE001 - no transcode: the original file
+                            if not c.extra.get("alt_url"):
+                                raise
+                            download(c.url, workdir / rel, s)
                     except Exception as exc:      # noqa: BLE001
                         log.warning("B-roll download failed: %s", exc)
                         continue

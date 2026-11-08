@@ -125,6 +125,9 @@ class RubaiSTT:
                         out.append(Word(prev.text + text, prev.start, a + float(w.end)))
                         continue
                     out.append(Word(text, a + float(w.start), a + float(w.end)))
+        _model.cache_clear()                 # ~1.8 GB: free it before B-roll processing and the Remotion render
+        import gc
+        gc.collect()
         return out
 
 

@@ -51,9 +51,10 @@ def normalize_clip(src: Path, dst: Path, kind: str, seconds: float) -> tuple[Pat
         return dst, _probe_seconds(dst) if kind == "video" else None
     if kind == "video":
         need = min(MAX_CLIP_SECONDS, seconds + 1.0)
-        ffmpeg.run([ffmpeg.binary("ffmpeg"), "-y", "-hide_banner", "-loglevel", "error", "-i", str(src), "-t",
+        ffmpeg.run([ffmpeg.binary("ffmpeg"), "-y", "-hide_banner", "-loglevel", "error", "-threads", "2", "-i", str(src), "-t",
                     f"{need:.2f}", "-an", "-vf", "scale='if(gt(iw,ih),-2,min(1080,iw))':'if(gt(iw,ih),min(1080,ih),-2)',fps=30",
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", str(dst)], timeout=900)
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p", "-threads", "2", str(dst)],
+                   timeout=900)
         return dst, _probe_seconds(dst)
     with Image.open(src) as im:
         im = im.convert("RGB")
