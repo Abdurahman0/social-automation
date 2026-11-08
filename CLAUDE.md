@@ -31,8 +31,9 @@ schedules himself. A website shows live statistics and analytics and the pipelin
     read `~/youtube-automation` and copy code from it into this repo.
 11. **Lessons:** every failure and its fix is recorded (lessons store) and fed into later generation prompts so
     the same mistake is never repeated.
-12. **Git:** commit in small steps with clear messages. No remote exists yet; when the owner gives a GitHub
-    repo, push to main (never force-push).
+12. **Git:** commit in small steps with clear messages. Remote: `git@github.com:Abdurahman0/social-automation.git`
+    (private). Push to main, never force-push. `proof/`, `.env`, `secrets/`, `data/`, `logs/`, `work/`, `models/` never
+    go to GitHub; the full pre-publication history stays only in the local branch `local-history`.
 13. Owner talks in Uzbek or English; Telegram texts to the owner are in Uzbek unless config says otherwise.
     Video content is in Uzbek by default (configurable, `[reel] language`; owner, Task 04).
 14. **Owner's voice:** the narration is always the owner's own recording uploaded to the Telegram bot. Never

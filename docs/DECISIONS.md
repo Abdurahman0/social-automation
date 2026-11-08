@@ -114,3 +114,36 @@ Each can be changed; the config line or file is named.
   publish / schedule endpoints and cover generators; every Buffer create is checked to be a draft.
 - **Wording:** Telegram, the website and the docs say "Buffer'da qoralama tayyor — tasdiqlab rejalashtirish sizda";
   dry-run now only means "the Buffer drafts are only recorded locally".
+
+## Task 06 — GitHub, and an app anyone runs on their own computer
+- **Setup page** (`/setup`, `socialauto/web/setup.py`, `socialauto/env_store.py`): the first start (no dashboard
+  password) sends every page to the wizard; before a password exists it answers only requests from this computer
+  (127.0.0.1/::1 and *not* relayed — a request carrying `X-Forwarded-For`/`Forwarded`/`CF-Connecting-IP`/`X-Real-IP`
+  is treated as remote, because a tunnel or proxy also connects from 127.0.0.1). Afterwards the same pages need the
+  password ("Sozlamalar"). Values go to `.env` atomically (temp file + replace), one line each (a value cannot add a
+  line), chmod 600 / user-only ACL on Windows, and come back only masked (`ab••••••yz`; user ids and the Meta app id
+  are not secrets and are shown). The Telegram check sends the token only to api.telegram.org (`getMe`), the Buffer
+  check only to Buffer; a malformed token is refused before any network call.
+- **Bot service lifecycle** (`socialauto/runner.py`): no token → it waits and re-reads `.env` every 5 s instead of
+  exiting; `.env` content changes → it stops polling cleanly and exits with code 75; systemd `Restart=always`,
+  launchd `KeepAlive` and the Windows wrapper loop (`scripts/windows_service.ps1`) start it again. Claude missing or
+  logged out → one owner alert ("owner_action", law 5), repeated only after Claude worked in between; re-checked every
+  30 minutes; jobs wait (nothing crashes).
+- **Installers** (`install.sh`, `install.ps1`): idempotent, also the updater. The service files are *generated* with
+  the clone's own path (no hard-coded owner path; the old `systemd/` templates and `install_services.sh` are gone).
+  Memory caps (law 9) only where they exist: `systemd-run` scopes for the heavy install steps and `MemoryMax` in the
+  units on Linux; macOS/Windows rely on the existing low-memory settings (ffmpeg 2 threads, Remotion one tab).
+  Missing Python/ffmpeg/Node: Homebrew (macOS) and winget (Windows) install them; on Linux the exact apt/dnf/pacman
+  command is printed (no sudo from the script). cloudflared is optional and downloaded into `bin/`; Git LFS stays
+  optional (only reels over 50 MB need it).
+- **Speech model**: `python -m socialauto download-model` downloads rubaiSTT from its Hugging Face repository
+  (progress bar) and verifies each LFS file against the SHA-256 the repository publishes; a mismatching file is
+  deleted so the next run downloads it again. It is ~775 MB, not 1.2 GB (the int8 build).
+- **Portability**: Windows names for `remotion.cmd` and `cloudflared.exe`; the Claude CLI is resolved with
+  `shutil.which` (on Windows it is `claude.cmd`). A test fails if a tracked file contains this machine's home folder
+  or user name.
+- **GitHub**: private repo `Abdurahman0/social-automation`, pushed over SSH. The old history contained the removed
+  posting code, the old proof files and owner paths, so `main` on GitHub starts from one clean squashed commit; the full
+  history is kept only in the local branch `local-history`. `proof/` is untracked and ignored.
+- **Reels push**: approved reels still go to `reels/<date>-<topic>/` in this repo (Task 04); now that a remote exists
+  they reach the private GitHub repo. A clone without push rights keeps them locally and the website says so.
