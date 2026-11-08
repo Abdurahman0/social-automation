@@ -8,9 +8,14 @@ dry_run = true
 final_check = true
 # Language of Telegram texts to the owner ("uz" or "en").
 owner_language = "uz"
+# Which pipeline runs: "owner_reel" = the owner's own reel flow (Task 04: water/wastewater, Uzbek, research -> topic ->
+# 8-part script -> owner's voice -> real B-roll + Remotion -> owner's cover -> git reels/ + Buffer drafts -> story).
+# "facts" = the earlier English facts flow (AI images, direct YouTube/Instagram posting).
+flow = "owner_reel"
 
 [content]
-niche = "surprising facts & mini-stories"
+# Used by the "facts" flow; the owner_reel flow uses [reel] and the niche below as its topic area.
+niche = "water and wastewater in Uzbekistan and the world"
 style = "a warm, curious narrator; one surprising fact or true mini-story per video, told with a hook in the first sentence, a twist or payoff at the end"
 language = "English"
 audience = "curious adults 18-40 who like learning something new in under a minute"
@@ -61,6 +66,21 @@ max_download_mb = 20          # Telegram Bot API download limit
 target_lufs = -14
 min_coverage = 0.75           # share of the script's words that must be heard, else the owner is asked
 reminder_hours = 3            # one reminder this long before the slot when no voice arrived
+
+[reel]
+language = "uz"                       # video language (uz | ru | en)
+work_base = "~/MediaBuffer/_work"     # work/<date>-<topic>/ — outside any cloud-synced folder
+exports = "~/MediaBuffer/exports"     # exports/<date>-<topic>_vN.mp4 (never overwritten)
+research_dir = "~/MediaBuffer/_work/research"
+reels_dir = "reels"                   # reels/<date>-<topic>/ inside this git repo
+stt_model = "models/rubaistt-medium-int8-ct2"   # rubaiSTT (= NavaiSTT v2), Uzbek Whisper-medium, Apache-2.0
+words_per_second = 2.2
+recent_posts = 30                     # research never repeats the last N posts
+broll_providers = ["pexels", "pixabay", "commons"]   # pexels/pixabay only when their free keys are in .env
+remotion_concurrency = 2
+music_volume_db = -20
+publish_direct = false                # fallback direct YouTube/Instagram posting (off: Buffer drafts are used)
+live_check_minutes = 15
 
 [youtube]
 client_secret_file = "secrets/youtube_client_secret.json"

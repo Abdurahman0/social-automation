@@ -228,6 +228,32 @@ MIGRATIONS: list[list[str]] = [
 ]
 
 
+MIGRATIONS.append([
+    # Task 04: the owner's reel flow. One row per video: its date-based name, research, versions, drafts, story.
+    """CREATE TABLE reels (
+        video_id INTEGER PRIMARY KEY REFERENCES videos(id),
+        base TEXT NOT NULL,                      -- YYYY-MM-DD-topic (the publish date)
+        step TEXT NOT NULL DEFAULT 'research',   -- research | script | voice | broll | render | review | cover |
+                                                 -- publish | buffer | story | done
+        research_file TEXT,
+        topics_json TEXT NOT NULL DEFAULT '[]',
+        insight TEXT NOT NULL DEFAULT '',
+        topic_index INTEGER,
+        version INTEGER NOT NULL DEFAULT 0,
+        cover_path TEXT,
+        captions_json TEXT NOT NULL DEFAULT '{}',
+        drafts_json TEXT NOT NULL DEFAULT '{}',
+        git_note TEXT,
+        git_folder TEXT,
+        live_link TEXT,
+        story_draft TEXT,
+        fix_notes_json TEXT NOT NULL DEFAULT '[]',
+        checklist_json TEXT NOT NULL DEFAULT '{}',
+        updated_at TEXT NOT NULL
+    )""",
+])
+
+
 def utcnow() -> datetime:
     return datetime.now(timezone.utc).replace(microsecond=0)
 

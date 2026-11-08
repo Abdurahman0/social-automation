@@ -53,7 +53,8 @@ class Scheduler:
                     app.outbox.add("limit", text=resume)
                 if not self.paused():
                     await asyncio.to_thread(app.workflow.tick)
-                    exclude = CLAUDE_JOBS if app.budget.paused_until() else ()
+                    claude_jobs = getattr(app.workflow, "claude_jobs", CLAUDE_JOBS)
+                    exclude = claude_jobs if app.budget.paused_until() else ()
                     job = app.jobs.claim_next(exclude=exclude, now=app.clock().isoformat())
                     if job:
                         log.info("Running job %s %s (attempt %s)", job.id, job.kind, job.attempts)

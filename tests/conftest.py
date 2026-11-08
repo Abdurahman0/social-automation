@@ -98,7 +98,8 @@ def settings(root):
     s = load_settings(ROOT / "config.toml", root / "missing.env", root=root)
     content = ContentConfig(**{**s.content.__dict__, "min_seconds": 6, "max_seconds": 14, "scenes": 3})
     return replace(s, content=content, allowed_user_ids=frozenset({111}), telegram_token="x",
-                   dashboard_password="secret-pass")
+                   dashboard_password="secret-pass", flow="facts", buffer_api_key="", pexels_api_key="",
+                   pixabay_api_key="")
 
 
 @pytest.fixture

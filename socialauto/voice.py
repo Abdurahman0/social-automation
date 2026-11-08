@@ -116,11 +116,14 @@ def level_problems(levels: dict[str, float]) -> list[str]:
     return out
 
 
-def clean(raw_wav: Path, out: Path, target_lufs: float = -14.0) -> Path:
-    """Trim silence at both ends, light noise reduction, loudness normalize (two-pass loudnorm)."""
+def clean(raw_wav: Path, out: Path, target_lufs: float = -14.0, compressor: bool = False) -> Path:
+    """Trim silence at both ends, light noise reduction, (optionally) a gentle compressor, loudness normalize
+    (two-pass loudnorm). The owner's reel flow uses the compressor (highpass 80 Hz + compressor)."""
     trim = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15,areverse,"
             "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.25,areverse")
     denoise = "highpass=f=80,lowpass=f=12000,afftdn=nf=-30:nr=10"
+    if compressor:
+        denoise += ",acompressor=threshold=-20dB:ratio=3:attack=5:release=120:makeup=2"
     base = f"{trim},{denoise}"
     measure = subprocess.run([ffmpeg.binary("ffmpeg"), "-hide_banner", "-i", str(raw_wav), "-af",
                               f"{base},loudnorm=I={target_lufs}:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
@@ -292,7 +295,8 @@ class ProcessedVoice:
     level_problems: list[str]
 
 
-def process(raw: Path, workdir: Path, cfg: VoiceConfig, transcriber: Transcriber, language: str) -> ProcessedVoice:
+def process(raw: Path, workdir: Path, cfg: VoiceConfig, transcriber: Transcriber, language: str,
+            compressor: bool = False) -> ProcessedVoice:
     """Raw upload -> analysed, cleaned, transcribed voice."""
     workdir.mkdir(parents=True, exist_ok=True)
     raw_wav = decode(raw, workdir / "raw.wav")
@@ -300,7 +304,7 @@ def process(raw: Path, workdir: Path, cfg: VoiceConfig, transcriber: Transcriber
     levels = analyse(samples, rate)
     if levels["speech_db"] < -70:
         raise VoiceError("the recording is silent")
-    clean_wav = clean(raw_wav, workdir / "voice_clean.wav", cfg.target_lufs)
+    clean_wav = clean(raw_wav, workdir / "voice_clean.wav", cfg.target_lufs, compressor)
     duration = wav_duration(clean_wav)
     words = transcriber.transcribe(clean_wav, language)
     if not words:

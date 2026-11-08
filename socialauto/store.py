@@ -23,9 +23,16 @@ POSTED = "posted"                     # on both platforms
 PARTIAL = "partial"                   # one platform failed after all retries
 REJECTED = "rejected"
 FAILED = "failed"
+# Task 04 (the owner's reel flow)
+RESEARCHING = "researching"           # Bot: Buffer stats + news research
+TOPIC_PENDING = "topic_pending"       # Siz: pick a topic
+COVER_WAITING = "cover_waiting"       # Siz: send the cover
+PUBLISHING = "publishing"             # Bot: git reels/ + Buffer drafts
+BUFFER_PENDING = "buffer_pending"     # Siz: approve and schedule in Buffer (bot watches for "live")
+STORY_PENDING = "story_pending"       # Siz: publish the story
 
-ACTIVE = (DRAFTING, SCRIPT_PENDING, REVISING, VOICE_WAITING, VOICE_PROCESSING, VOICE_CHECK, RENDERING, VIDEO_PENDING,
-          SCHEDULED)
+ACTIVE = (RESEARCHING, TOPIC_PENDING, DRAFTING, SCRIPT_PENDING, REVISING, VOICE_WAITING, VOICE_PROCESSING, VOICE_CHECK,
+          RENDERING, VIDEO_PENDING, SCHEDULED, COVER_WAITING, PUBLISHING, BUFFER_PENDING, STORY_PENDING)
 WAITS_FOR_VOICE = (VOICE_WAITING, VOICE_CHECK)
 ACCEPTS_NEW_VOICE = (VOICE_WAITING, VOICE_CHECK, VOICE_PROCESSING, RENDERING, VIDEO_PENDING)   # newest voice wins
 TERMINAL = (POSTED, PARTIAL, REJECTED, FAILED)
@@ -35,6 +42,9 @@ STATUS_UZ = {
     VOICE_WAITING: "Ovoz kutilmoqda", VOICE_PROCESSING: "Ovoz ishlanmoqda", VOICE_CHECK: "Ovoz bo'yicha qaror kutilmoqda",
     RENDERING: "Video tayyorlanmoqda", VIDEO_PENDING: "Video tasdig'i kutilmoqda", SCHEDULED: "Rejalashtirilgan",
     POSTED: "Joylandi", PARTIAL: "Qisman joylandi", REJECTED: "Rad etildi", FAILED: "To'xtab qoldi",
+    RESEARCHING: "Tadqiqot qilinmoqda", TOPIC_PENDING: "Mavzu tanlash kutilmoqda", COVER_WAITING: "Muqova kutilmoqda",
+    PUBLISHING: "GitHub va Buffer'ga tayyorlanmoqda", BUFFER_PENDING: "Buffer'da tasdiq kutilmoqda",
+    STORY_PENDING: "Story joylash kutilmoqda",
 }
 
 # --- post statuses ------------------------------------------------------------------------------------------------

@@ -72,6 +72,24 @@ class VoiceConfig:
 
 
 @dataclass(frozen=True)
+class ReelConfig:
+    """Task 04: the owner's own reel flow (water / wastewater, Uzbek, Remotion, Buffer drafts)."""
+    language: str = "uz"                       # video language (uz | ru | en)
+    work_base: str = "~/MediaBuffer/_work"     # outside any cloud-synced folder
+    exports: str = "~/MediaBuffer/exports"
+    research_dir: str = "~/MediaBuffer/_work/research"
+    reels_dir: str = "reels"                   # inside this git repo
+    stt_model: str = "models/rubaistt-medium-int8-ct2"
+    words_per_second: float = 2.2
+    recent_posts: int = 30
+    broll_providers: tuple[str, ...] = ("pexels", "pixabay", "commons")
+    remotion_concurrency: int = 2
+    music_volume_db: float = -20
+    publish_direct: bool = False               # fallback: direct YouTube/Instagram posting (off by default)
+    live_check_minutes: int = 15
+
+
+@dataclass(frozen=True)
 class YouTubeConfig:
     client_secret_file: str = "secrets/youtube_client_secret.json"
     token_file: str = "secrets/youtube_token.json"
@@ -111,6 +129,8 @@ class Settings:
     claude: ClaudeConfig = field(default_factory=ClaudeConfig)
     video: VideoConfig = field(default_factory=VideoConfig)
     voice: VoiceConfig = field(default_factory=VoiceConfig)
+    reel: ReelConfig = field(default_factory=ReelConfig)
+    flow: str = "owner_reel"                   # owner_reel (Task 04) | facts (the earlier English facts flow)
     youtube: YouTubeConfig = field(default_factory=YouTubeConfig)
     instagram: InstagramConfig = field(default_factory=InstagramConfig)
     web: WebConfig = field(default_factory=WebConfig)
@@ -121,6 +141,9 @@ class Settings:
     dashboard_password: str = ""
     meta_app_id: str = ""
     meta_app_secret: str = ""
+    buffer_api_key: str = ""
+    pexels_api_key: str = ""
+    pixabay_api_key: str = ""
 
     # --- paths -------------------------------------------------------------------------------
     def resolve(self, value: str | Path) -> Path:
@@ -204,6 +227,8 @@ def load_settings(config_path: Path | None = None, env_path: Path | None = None,
         claude=claude,
         video=_build(VideoConfig, raw.get("video")),
         voice=_build(VoiceConfig, raw.get("voice")),
+        reel=_build(ReelConfig, raw.get("reel")),
+        flow=str(raw.get("flow", "owner_reel")),
         youtube=_build(YouTubeConfig, raw.get("youtube")),
         instagram=_build(InstagramConfig, raw.get("instagram")),
         web=_build(WebConfig, raw.get("web")),
@@ -213,6 +238,9 @@ def load_settings(config_path: Path | None = None, env_path: Path | None = None,
         dashboard_password=get("DASHBOARD_PASSWORD"),
         meta_app_id=get("META_APP_ID"),
         meta_app_secret=get("META_APP_SECRET"),
+        buffer_api_key=get("BUFFER_API_KEY"),
+        pexels_api_key=get("PEXELS_API_KEY"),
+        pixabay_api_key=get("PIXABAY_API_KEY"),
     )
 
 
