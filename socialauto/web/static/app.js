@@ -49,6 +49,13 @@ const ICONS = {
   yt: "M3 8.5c0-2 1.5-3.5 3.5-3.5h11C19.5 5 21 6.5 21 8.5v7c0 2-1.5 3.5-3.5 3.5h-11C4.5 19 3 17.5 3 15.5zM10 9v6l5-3z",
   ig: "M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17.5 6.5h.01",
   mic: "M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3",
+  skills: "M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z",
+  github: "M9 19c-4.3 1.4-4.3-2.5-6-3M15 22v-3.9a3.4 3.4 0 0 0-.9-2.6c3.1-.4 6.4-1.5 6.4-6.9A5.4 5.4 0 0 0 19 4.8 5 5 0 0 0 18.9 1S17.7.6 15 2.5a13.4 13.4 0 0 0-7 0C5.3.6 4.1 1 4.1 1A5 5 0 0 0 4 4.8a5.4 5.4 0 0 0-1.5 3.8c0 5.4 3.3 6.5 6.4 6.9a3.4 3.4 0 0 0-.9 2.6V22",
+  shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4",
+  sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4",
+  moon: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z",
+  cloud: "M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1 0 8z",
+  cloudOff: "M3 3l18 18M8.5 8.4A5 5 0 0 0 7 18h10M15.6 7.1A6 6 0 0 1 19 10a4 4 0 0 1 1.7 7.6",
 };
 function icon(name) {
   const svg = s("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
@@ -95,6 +102,17 @@ async function api(path, opts = {}) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) { const e = new Error(data.reason || "error"); e.status = res.status; throw e; }
   return data;
+}
+
+// ---------------------------------------------------------------- theme (dark / light)
+function applyTheme(theme) { document.documentElement.dataset.theme = theme; }
+applyTheme(localStorage.getItem("sa_theme") || (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+function themeButton() {
+  const sun = icon("sun"); sun.setAttribute("class", "sun");
+  const moon = icon("moon"); moon.setAttribute("class", "moon");
+  const b = h("button", { class: "btn icon theme-btn", type: "button", "aria-label": "Yorug' / qorong'i rejim", title: "Yorug' / qorong'i rejim" }, sun, moon);
+  b.addEventListener("click", () => { const next = document.documentElement.dataset.theme === "light" ? "dark" : "light"; localStorage.setItem("sa_theme", next); applyTheme(next); route(); });
+  return b;
 }
 
 // ---------------------------------------------------------------- tooltip
@@ -355,6 +373,8 @@ const ROUTES = [
   { key: "videos", hash: "#/videos", label: "Videolar", icon: "videos" },
   { key: "insights", hash: "#/insights", label: "Tahlil", icon: "insights" },
   { key: "pipeline", hash: "#/pipeline", label: "Jarayon", icon: "pipeline" },
+  { key: "skills", hash: "#/skills", label: "Ko'nikmalar", icon: "skills" },
+  { key: "repo", hash: "#/repo", label: "GitHub", icon: "github" },
 ];
 function brand() {
   const mark = h("div", { class: "brand-mark" });
@@ -367,8 +387,8 @@ function shell(active, title, sub, controls, body) {
     ROUTES.map((r) => h("a", { href: r.hash, "aria-current": r.key === active ? "page" : null }, icon(r.icon), h("span", { text: r.label }))));
   const logout = h("button", { class: "btn", type: "button" }, icon("logout"), "Chiqish");
   logout.addEventListener("click", async () => { await api("/api/logout", { method: "POST" }).catch(() => {}); renderLogin(); });
-  const side = h("aside", { class: "side" }, brand(), nav("nav"), h("div", { class: "side-foot" }, logout));
-  const mobileBrand = h("div", { class: "mobile-brand" }, brand());
+  const side = h("aside", { class: "side" }, brand(), nav("nav"), h("div", { class: "side-foot" }, themeButton(), logout));
+  const mobileBrand = h("div", { class: "mobile-brand", style: "justify-content:space-between" }, brand(), themeButton());
   const main = h("main", { class: "main" }, mobileBrand,
     h("div", { class: "topbar" }, h("div", {}, h("h1", { text: title }), sub ? h("div", { class: "sub" }, sub) : null), h("div", { class: "controls" }, controls)),
     body);
@@ -620,6 +640,89 @@ async function renderPipeline() {
   shell("pipeline", "Jarayon", "Tasdiq kutayotgan, tayyorlanayotgan, rejalangan va joylangan videolar", [updatedNode(st)], h("div", {}, data.dry_run ? banners({ ...st, dry_run: true }) : banners(st), board));
 }
 
+// ---------------------------------------------------------------- skills
+const GROUP_TITLES = { personal: "Shaxsiy ko'nikmalar", project: "Shu loyihaning ko'nikmalari", plugin: "Plagin ko'nikmalari" };
+async function renderSkills() {
+  const data = await api("/api/skills");
+  let q = "";
+  const box = h("div", { class: "skill-groups" });
+  const card = (sk) => {
+    const el = h("button", { class: "skill", type: "button", "aria-expanded": "false" },
+      h("div", { class: "s-top" }, h("div", { class: "s-name", text: sk.name }), sk.used ? h("span", { class: "badge-used", text: "Ishda ishlatiladi" }) : null),
+      h("div", { class: "s-desc", text: sk.short }),
+      h("div", { class: "s-full", text: sk.description }),
+      h("div", { class: "s-meta" }, h("span", { class: "cmd", text: sk.invoke }), h("span", { class: "tag", text: sk.kind === "command" ? "buyruq" : "ko'nikma" }),
+        sk.synced ? h("span", { class: "tag", text: "claude.ai dan" }) : null));
+    el.addEventListener("click", () => el.setAttribute("aria-expanded", String(el.getAttribute("aria-expanded") !== "true")));
+    return el;
+  };
+  const draw = () => {
+    const match = (sk) => !q || `${sk.name} ${sk.slug} ${sk.description} ${sk.source}`.toLowerCase().includes(q);
+    const rows = data.skills.filter(match);
+    if (!data.total) { box.replaceChildren(h("div", { class: "chart-empty", text: "Hozircha birorta ko'nikma o'rnatilmagan. Claude'ga ko'nikma qo'shilsa, shu yerda paydo bo'ladi." })); return; }
+    if (!rows.length) { box.replaceChildren(h("div", { class: "chart-empty", text: "Hech narsa topilmadi." })); return; }
+    const groups = [];
+    for (const g of data.groups) {
+      const items = rows.filter((sk) => sk.source === g.label);
+      if (!items.length) continue;
+      groups.push(h("section", { "aria-label": g.label }, h("h2", { class: "group-head" }, h("span", { text: g.group === "plugin" ? g.label : GROUP_TITLES[g.group] }), h("span", { class: "count", text: String(items.length) })),
+        h("div", { class: "skill-grid" }, items.map(card))));
+    }
+    box.replaceChildren(...groups);
+  };
+  const search = h("input", { class: "search", type: "search", placeholder: "Ko'nikma qidirish", "aria-label": "Ko'nikma qidirish" });
+  search.addEventListener("input", () => { q = search.value.trim().toLowerCase(); draw(); });
+  const summary = h("div", { class: "chips-row" }, data.groups.map((g) => h("span", { class: "chip" }, `${g.label}: `, h("b", { text: String(g.count) }))));
+  const note = h("div", { class: "note" }, h("span", { text: "ℹ️" }), h("div", {}, h("b", { text: "Bot ishida: " }), data.used_count ? `${data.used_count} ta ko'nikma ishlatiladi («Ishda ishlatiladi» belgisi bilan).` : (data.used_note || "")));
+  const body = h("div", {}, note, h("div", { class: "card" }, h("div", { class: "toolbar" }, search), summary), h("div", { class: "section-gap" }, box));
+  shell("skills", "Ko'nikmalar", `Claude akkauntingizda o'rnatilgan ${data.total} ta ko'nikma. Kartani bossangiz, to'liq tavsif ochiladi.`, [], body);
+  draw();
+}
+
+// ---------------------------------------------------------------- repo (GitHub)
+function catList(groups) {
+  return h("div", { class: "cat-list" }, groups.map((g) => {
+    const btn = h("button", { class: "cat-btn", type: "button", "aria-expanded": "false" }, h("span", { text: g.label }), h("span", { class: "n", text: `${g.count} ta fayl` }), icon("chevron"));
+    btn.addEventListener("click", () => btn.setAttribute("aria-expanded", String(btn.getAttribute("aria-expanded") !== "true")));
+    return h("div", { class: "cat" }, btn, h("ul", { class: "file-list" }, g.files.map((f) => h("li", { text: f }))));
+  }));
+}
+async function renderRepo() {
+  const r = await api("/api/repo");
+  if (!r.is_repo) { shell("repo", "GitHub", null, [], h("div", { class: "chart-empty", text: "Bu papka hali git loyihasi emas." })); return; }
+  const conn = r.connected
+    ? h("div", { class: "card" }, h("div", { class: "big-state" }, h("div", { class: "glyph ok" }, icon("cloud")), h("div", {}, h("h2", { text: `${r.host} ulangan` }), h("p", { class: "hint", style: "margin:4px 0 0", text: r.repo || "" }))),
+        h("div", { class: "kv" }, h("div", {}, h("span", { text: "Loyiha" }), h("b", { text: r.repo || "—" })), h("div", {}, h("span", { text: "Tarmoq (branch)" }), h("b", { text: r.branch })),
+          h("div", {}, h("span", { text: "Oxirgi yuklash" }), h("b", { text: r.last_push || "hali yuklanmagan" })), h("div", {}, h("span", { text: "Yuklanmagan o'zgarishlar" }), h("b", { text: `${r.ahead} ta` }))))
+    : h("div", { class: "card" }, h("div", { class: "big-state" }, h("div", { class: "glyph off" }, icon("cloudOff")), h("div", {}, h("h2", { text: "GitHub hali ulanmagan" }), h("p", { class: "hint", style: "margin:4px 0 0", text: "Bo'sh GitHub repo oching va havolasini yuboring — men uni ulab, hammasini yuklayman." }))),
+        h("div", { class: "kv" }, h("div", {}, h("span", { text: "Tarmoq (branch)" }), h("b", { text: r.branch })), h("div", {}, h("span", { text: "Saqlangan o'zgarishlar" }), h("b", { text: `${r.total_commits} ta` })),
+          h("div", {}, h("span", { text: "Birinchi yuklashda ketadi" }), h("b", { text: `${r.ahead} ta o'zgarish` }))));
+  const allPending = r.ahead && r.ahead >= r.total_commits;   // never pushed: the whole history goes
+  const lastGroups = r.ahead_commits.length ? mergeGroups(r.ahead_commits) : [];
+  const pending = h("div", { class: "card" }, h("h2", { text: "Keyingi yuklashda ketadi" }),
+    h("p", { class: "hint", text: !r.ahead ? "Hamma saqlangan o'zgarishlar GitHub'da bor."
+      : allPending ? `Hammasi: ${r.ahead} ta saqlangan o'zgarish (tarixi o'ng tomonda). GitHub ulangach, birinchi yuklashda ketadi.`
+      : `${r.ahead} ta saqlangan o'zgarish hali GitHub'da yo'q:` }),
+    r.ahead && !allPending ? h("ul", { class: "timeline" }, r.ahead_commits.slice(0, 10).map((c) => h("li", { class: "pending" }, h("div", { class: "t-title", text: c.title }), h("div", { class: "t-meta" }, h("span", { text: c.when }), h("span", { text: `${c.files} ta fayl` }))))) : null,
+    lastGroups.length ? h("div", {}, h("p", { class: "hint", style: "margin:14px 0 0", text: "Ulardagi fayllar, turlari bo'yicha (bosib, nomlarini ko'ring):" }), catList(lastGroups)) : null,
+    h("h2", { class: "section-gap", text: "Hali saqlanmagan o'zgarishlar" }),
+    r.uncommitted.count ? h("div", {}, h("p", { class: "hint", text: `${r.uncommitted.count} ta fayl o'zgargan — saqlangach (commit), ular ham yuklanadi.` }), catList(r.uncommitted.groups))
+      : h("p", { class: "hint", text: "Yo'q — hamma narsa saqlangan." }));
+  const never = h("div", { class: "card" }, h("h2", { text: "Hech qachon yuklanmaydi" }), h("p", { class: "hint", text: "Bular faqat shu kompyuterda qoladi — GitHub'ga hech qachon chiqmaydi:" }),
+    h("ul", { class: "never" }, r.never.map((n) => h("li", {}, icon("shield"), h("div", {}, h("b", { text: n.title }), n.detail)))));
+  const history = h("div", { class: "card" }, h("h2", { text: "Oxirgi o'zgarishlar tarixi" }), h("p", { class: "hint", text: `Oxirgi ${r.history.length} ta saqlangan o'zgarish, eng yangisi tepada.` }),
+    h("ul", { class: "timeline" }, r.history.map((c) => h("li", { class: r.ahead_commits.some((a) => a.short === c.short) ? "pending" : "" }, h("div", { class: "t-title", text: c.title }),
+      h("div", { class: "t-meta" }, h("span", { text: c.when }), h("span", { text: `${c.files} ta fayl` }), h("span", { class: "short-hash", text: c.short }))))));
+  const body = h("div", {}, h("div", { class: "repo-grid" }, conn, never), h("div", { class: "repo-grid section-gap" }, pending, history));
+  shell("repo", "GitHub", "GitHub'ga nima yuklanadi va nima yuklanmaydi — oddiy so'zlar bilan", [], body);
+}
+function mergeGroups(list) {
+  const map = new Map();
+  for (const c of list) for (const g of c.groups) { const cur = map.get(g.label) || new Set(); g.files.forEach((f) => cur.add(f)); map.set(g.label, cur); }
+  const order = ["Kod", "Sayt", "Hujjatlar", "Testlar", "Sozlamalar", "Media/rasmlar", "Boshqa"];
+  return order.filter((k) => map.has(k)).map((k) => ({ label: k, count: map.get(k).size, files: [...map.get(k)].sort() }));
+}
+
 // ---------------------------------------------------------------- login
 function renderLogin(message) {
   const input = h("input", { type: "password", id: "pw", autocomplete: "current-password", placeholder: "Parol", "aria-label": "Parol", required: true });
@@ -649,6 +752,8 @@ async function route() {
     else if (hash === "#/videos") await renderVideos();
     else if (hash === "#/insights") await renderInsights();
     else if (hash === "#/pipeline") await renderPipeline();
+    else if (hash === "#/skills") await renderSkills();
+    else if (hash === "#/repo") await renderRepo();
     else await renderOverview();
   } catch (e) {
     if (e.message !== "login") $app.replaceChildren(h("div", { class: "login" }, h("div", { class: "card" }, brand(), h("h1", { text: "Ulanishda muammo" }), h("p", { text: "Server javob bermadi. Bir ozdan keyin sahifani yangilang." }))));

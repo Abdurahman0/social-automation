@@ -18,7 +18,7 @@ log = logging.getLogger(__name__)
 
 TASHKENT = ZoneInfo("Asia/Tashkent")
 SAFE_COMMANDS = {"remote", "rev-parse", "rev-list", "log", "status", "reflog", "for-each-ref"}
-SECRET_RE = re.compile(r"(^|/)(\.env(\..*)?|secrets?/.*|.*client_secret.*|.*token.*\.json|.*\.pem|.*\.key|"
+SECRET_RE = re.compile(r"(^|/)(\.env(?!\.example$)(\..*)?|secrets?/.*|.*client_secret.*|.*token.*\.json|.*\.pem|.*\.key|"
                        r".*credentials.*\.json|.*\.session)$", re.I)
 MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"]
 CATEGORIES = ["Kod", "Sayt", "Hujjatlar", "Testlar", "Sozlamalar", "Media/rasmlar", "Boshqa"]
@@ -87,7 +87,7 @@ def category(path: str) -> str:
         return "Media/rasmlar"
     if p.startswith("socialauto/web/static/"):
         return "Sayt"
-    if ext == ".md" or p.startswith(("docs/", "proof/")) or p in ("license", "notice"):
+    if ext in (".md", ".txt") or p.startswith(("docs/", "proof/")) or p in ("license", "notice"):
         return "Hujjatlar"
     if (ext in (".toml", ".ini", ".cfg", ".service", ".json", ".yml", ".yaml") or p.startswith("systemd/")
             or Path(p).name in (".gitignore", ".env.example") or Path(p).name.startswith("requirements")):
