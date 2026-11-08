@@ -54,6 +54,13 @@ const ICONS = {
   shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4",
   sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4",
   moon: "M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z",
+  key: "M15 7a4 4 0 1 1-3.9 5H8v3H5v3H2v-4l6.1-6.1A4 4 0 0 1 15 7zM16 8h.01",
+  send: "M22 2 11 13M22 2l-7 20-4-9-9-4z",
+  layers: "M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5",
+  plus: "M12 5v14M5 12h14",
+  cpu: "M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3M6 6h12v12H6zM10 10h4v4h-4z",
+  flag: "M4 22V4M4 4h12l-2 4 2 4H4",
+  settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
   cloud: "M7 18a5 5 0 1 1 .9-9.9A6 6 0 0 1 19 10a4 4 0 0 1 0 8z",
   cloudOff: "M3 3l18 18M8.5 8.4A5 5 0 0 0 7 18h10M15.6 7.1A6 6 0 0 1 19 10a4 4 0 0 1 1.7 7.6",
 };
@@ -98,7 +105,11 @@ function agoText(m) {
 
 async function api(path, opts = {}) {
   const res = await fetch(path, { credentials: "same-origin", headers: { "Content-Type": "application/json" }, ...opts });
-  if (res.status === 401 && !path.startsWith("/api/login")) { renderLogin(); throw new Error("login"); }
+  if (res.status === 401 && !path.startsWith("/api/login")) {
+    const d = await res.clone().json().catch(() => ({}));
+    if (d.reason === "setup") { location.href = "/setup"; throw new Error("login"); }
+    renderLogin(); throw new Error("login");
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) { const e = new Error(data.reason || "error"); e.status = res.status; throw e; }
   return data;
@@ -375,6 +386,7 @@ const ROUTES = [
   { key: "pipeline", hash: "#/pipeline", label: "Jarayon", icon: "pipeline" },
   { key: "skills", hash: "#/skills", label: "Ko'nikmalar", icon: "skills" },
   { key: "repo", hash: "#/repo", label: "GitHub", icon: "github" },
+  { key: "settings", hash: "#/settings", label: "Sozlamalar", icon: "settings" },
 ];
 function brand() {
   const mark = h("div", { class: "brand-mark" });
@@ -780,6 +792,178 @@ function mergeGroups(list) {
   return order.filter((k) => map.has(k)).map((k) => ({ label: k, count: map.get(k).size, files: [...map.get(k)].sort() }));
 }
 
+// ---------------------------------------------------------------- setup ("Sozlash") and settings ("Sozlamalar")
+const REASONS = {
+  too_short: "Parol kamida 8 belgidan iborat bo'lsin.", bad_token: "Token ko'rinishi noto'g'ri. BotFather bergan tokenni to'liq nusxalang (masalan 123456:ABC...).",
+  bad_ids: "ID faqat raqamlardan iborat bo'ladi; bir nechta bo'lsa vergul bilan ajrating.", bad_app_id: "App ID faqat raqamlardan iborat.",
+  missing: "Avval qiymatni kiriting.", rejected: "Xizmat bu qiymatni qabul qilmadi — qayta nusxalab ko'ring.",
+  network: "Internetga ulanib bo'lmadi. Ulanishni tekshirib, qayta urinib ko'ring.", password_first: "Avval parolni o'rnating.",
+  local_only: "Sozlash sahifasi faqat shu kompyuterning o'zidan ochiladi.", too_long: "Qiymat juda uzun.",
+};
+function reasonText(r) { return REASONS[r] || "Saqlab bo'lmadi. Qayta urinib ko'ring."; }
+const SETUP_STEPS = [
+  { key: "password", icon: "key", label: "Parol" }, { key: "telegram", icon: "send", label: "Telegram" },
+  { key: "buffer", icon: "layers", label: "Buffer" }, { key: "extra", icon: "plus", label: "Qo'shimcha" },
+  { key: "claude", icon: "cpu", label: "Claude" }, { key: "done", icon: "flag", label: "Tayyor" },
+];
+function secretField({ label, name, state, placeholder, help, plain = false }) {
+  const info = state.values[name] || { set: false, shown: "" };
+  const input = h("input", { type: plain ? "text" : "password", name, placeholder: placeholder || "", autocomplete: "off", spellcheck: "false", "aria-label": label });
+  const eye = plain ? null : h("button", { class: "btn icon eye", type: "button", "aria-label": "Ko'rsatish" }, icon("eye"));
+  if (eye) eye.addEventListener("click", () => { input.type = input.type === "password" ? "text" : "password"; });
+  const field = h("div", { class: "field" }, input, eye);
+  const wrap = h("div", { class: "sf" }, h("label", { class: "sf-label", text: label }), help ? h("p", { class: "sf-help" }, help) : null);
+  if (info.set) {
+    const changeBtn = h("button", { class: "btn", type: "button" }, "O'zgartirish");
+    const saved = h("div", { class: "sf-saved" }, h("span", { class: "ok-badge" }, icon("check"), "Saqlangan"), h("code", { text: info.shown }), changeBtn);
+    field.hidden = true;
+    changeBtn.addEventListener("click", () => { saved.hidden = true; field.hidden = false; input.focus(); });
+    wrap.append(saved, field);
+  } else {
+    wrap.append(field);
+  }
+  return { el: wrap, input, value: () => input.value.trim(), changed: () => !field.hidden && input.value.trim() !== "" };
+}
+function resultLine() { return h("div", { class: "sf-result", role: "status" }); }
+function showResult(box, ok, text) { box.className = `sf-result ${ok ? "good" : "bad"}`; box.replaceChildren(h("span", { text: ok ? "✓" : "!" , class: "mark" }), h("span", { text })); }
+
+async function renderSetup(firstRun) {
+  let state;
+  try { state = await api("/api/setup/state"); } catch (e) {
+    if (e.status === 403) { $app.replaceChildren(h("div", { class: "login" }, h("div", { class: "card" }, brand(), h("h1", { text: "Sozlash" }), h("p", { text: reasonText("local_only") })))); return; }
+    throw e;
+  }
+  let step = firstRun ? (state.values.DASHBOARD_PASSWORD.set ? 1 : 0) : 1;
+  const body = h("div", { class: "setup-body" });
+  const stepper = h("ol", { class: "setup-steps" });
+  const draw = async () => {
+    stepper.replaceChildren(...SETUP_STEPS.map((s, i) => {
+      const li = h("li", { class: i < step ? "done" : i === step ? "now" : "" }, h("span", { class: "si" }, icon(i < step ? "check" : s.icon)), h("span", { class: "sl", text: s.label }));
+      if (!firstRun || i < step) { li.classList.add("go"); li.tabIndex = 0; li.addEventListener("click", () => { if (i === 0 && !firstRun) return; step = i; draw(); }); }
+      return li;
+    }));
+    body.replaceChildren(await stepView(SETUP_STEPS[step].key));
+    body.querySelector("input")?.focus();
+  };
+  const next = async () => { state = await api("/api/setup/state"); step = Math.min(SETUP_STEPS.length - 1, step + 1); await draw(); };
+  const nav = (onNext, { skip = false, label = "Davom etish" } = {}) => {
+    const err = h("div", { class: "err", role: "alert" });
+    const go = h("button", { class: "btn primary", type: "submit" }, label);
+    const row = h("div", { class: "setup-nav" }, step > (firstRun ? 1 : 1) ? (() => { const b = h("button", { class: "btn", type: "button" }, "Orqaga"); b.addEventListener("click", () => { step -= 1; draw(); }); return b; })() : h("span"),
+      h("div", { class: "controls" }, skip ? (() => { const b = h("button", { class: "btn", type: "button" }, "Keyinroq"); b.addEventListener("click", next); return b; })() : null, go));
+    return { row, err, go, run: async (e) => { e && e.preventDefault(); err.textContent = ""; go.disabled = true; try { await onNext(); } catch (ex) { err.textContent = reasonText(ex.message); } go.disabled = false; } };
+  };
+  const saveValues = async (fields) => {
+    const values = {};
+    for (const [k, f] of Object.entries(fields)) if (f.changed()) values[k] = f.value();
+    if (Object.keys(values).length) await api("/api/setup/save", { method: "POST", body: JSON.stringify({ values }) });
+  };
+  async function stepView(key) {
+    if (key === "password") {
+      const a = h("input", { type: "password", autocomplete: "new-password", placeholder: "Yangi parol (kamida 8 belgi)", "aria-label": "Yangi parol" });
+      const b = h("input", { type: "password", autocomplete: "new-password", placeholder: "Parolni takrorlang", "aria-label": "Parolni takrorlang" });
+      const n = nav(async () => {
+        if (a.value.length < 8) throw new Error("too_short");
+        if (a.value !== b.value) { throw new Error("mismatch"); }
+        await api("/api/setup/password", { method: "POST", body: JSON.stringify({ password: a.value }) });
+        await next();
+      });
+      REASONS.mismatch = "Ikkala parol bir xil emas.";
+      const form = h("form", { class: "setup-form" }, h("h2", { text: "1. Sayt paroli" }),
+        h("p", { class: "hint", text: "Bu parol bilan statistika saytiga kirasiz. U faqat shu kompyuterda, .env faylida saqlanadi." }),
+        h("div", { class: "field" }, a), h("div", { class: "field" }, b), n.err, n.row);
+      form.addEventListener("submit", n.run);
+      return form;
+    }
+    if (key === "telegram") {
+      const token = secretField({ label: "Bot tokeni", name: "TELEGRAM_BOT_TOKEN", state, placeholder: "123456789:ABC...", help: "Telegram'da @BotFather → /newbot → bot nomi → u bergan tokenni shu yerga qo'ying." });
+      const ids = secretField({ label: "Sizning Telegram ID'ingiz", name: "TELEGRAM_ALLOWED_USER_IDS", state, plain: true, placeholder: "123456789", help: "@userinfobot ga /start yozing — u ID raqamingizni beradi. Bir nechta bo'lsa, vergul bilan." });
+      const res = resultLine();
+      const check = h("button", { class: "btn", type: "button" }, icon("check"), "Tekshirish");
+      check.addEventListener("click", async () => {
+        check.disabled = true;
+        try { const r = await api("/api/setup/check/telegram", { method: "POST", body: JSON.stringify({ value: token.changed() ? token.value() : "" }) });
+          showResult(res, r.ok, r.ok ? `Bot topildi: ${r.name}${r.username ? " (@" + r.username + ")" : ""}` : reasonText(r.reason)); }
+        catch (e) { showResult(res, false, reasonText(e.message)); }
+        check.disabled = false;
+      });
+      const n = nav(async () => { await saveValues({ TELEGRAM_BOT_TOKEN: token, TELEGRAM_ALLOWED_USER_IDS: ids }); await next(); }, { skip: true });
+      const form = h("form", { class: "setup-form" }, h("h2", { text: "2. Telegram bot" }), h("p", { class: "hint", text: "Bot sizga mavzular, ssenariy, video va qoralamalar haqida yozadi. Faqat siz kiritgan ID egalari u bilan ishlay oladi." }),
+        token.el, h("div", { class: "controls" }, check), res, ids.el, n.err, n.row);
+      form.addEventListener("submit", n.run);
+      return form;
+    }
+    if (key === "buffer") {
+      const k = secretField({ label: "Buffer API kaliti", name: "BUFFER_API_KEY", state, help: "publish.buffer.com → Settings → API → Create API key. Bot u bilan faqat QORALAMA yaratadi — hech narsani o'zi joylamaydi yoki rejalashtirmaydi." });
+      const res = resultLine();
+      const check = h("button", { class: "btn", type: "button" }, icon("check"), "Tekshirish");
+      check.addEventListener("click", async () => {
+        check.disabled = true;
+        try { const r = await api("/api/setup/check/buffer", { method: "POST", body: JSON.stringify({ value: k.changed() ? k.value() : "" }) });
+          showResult(res, r.ok, r.ok ? (r.channels.length ? "Ulangan kanallar: " + r.channels.map((c) => `${c.service}${c.name ? " — " + c.name : ""}`).join(", ") : "Kalit ishlaydi, lekin Buffer'da kanal ulanmagan.") : reasonText(r.reason)); }
+        catch (e) { showResult(res, false, reasonText(e.message)); }
+        check.disabled = false;
+      });
+      const n = nav(async () => { await saveValues({ BUFFER_API_KEY: k }); await next(); }, { skip: true });
+      const form = h("form", { class: "setup-form" }, h("h2", { text: "3. Buffer" }), h("p", { class: "hint", text: "Tayyor reel Buffer'da Instagram, YouTube va LinkedIn uchun qoralama bo'lib turadi; tasdiqlab rejalashtirish sizda." }),
+        k.el, h("div", { class: "controls" }, check), res, n.err, n.row);
+      form.addEventListener("submit", n.run);
+      return form;
+    }
+    if (key === "extra") {
+      const fields = {
+        META_APP_ID: secretField({ label: "Meta App ID", name: "META_APP_ID", state, plain: true, help: "Instagram statistikasi uchun (ixtiyoriy): developers.facebook.com → ilovangiz → App settings → Basic." }),
+        META_APP_SECRET: secretField({ label: "Meta App Secret", name: "META_APP_SECRET", state }),
+        PEXELS_API_KEY: secretField({ label: "Pexels kaliti", name: "PEXELS_API_KEY", state, help: "Ko'proq bepul video uchun (ixtiyoriy): pexels.com/api." }),
+        PIXABAY_API_KEY: secretField({ label: "Pixabay kaliti", name: "PIXABAY_API_KEY", state, help: "Ixtiyoriy: pixabay.com/api/docs (kirgandan keyin)." }),
+      };
+      const n = nav(async () => { await saveValues(fields); await next(); }, { skip: true });
+      const form = h("form", { class: "setup-form" }, h("h2", { text: "4. Qo'shimcha (ixtiyoriy)" }), h("p", { class: "hint", text: "Bularsiz ham hammasi ishlaydi. Keyinroq «Sozlamalar» sahifasida qo'shish mumkin." }),
+        h("div", { class: "sf-grid" }, Object.values(fields).map((f) => f.el)), n.err, n.row);
+      form.addEventListener("submit", n.run);
+      return form;
+    }
+    if (key === "claude") {
+      const box = h("div");
+      const fill = (c, m) => {
+        box.replaceChildren(
+          h("div", { class: `status-row ${c.installed && c.logged_in ? "good" : "bad"}` }, h("span", { class: "mark", text: c.installed && c.logged_in ? "✓" : "!" }),
+            h("div", {}, h("b", { text: !c.installed ? "Claude Code o'rnatilmagan" : c.logged_in ? `Claude'ga kirilgan${c.plan ? " (" + c.plan + ")" : ""}` : "Claude'ga kirilmagan" }),
+              h("p", { class: "sf-help" }, !c.installed ? ["O'rnatish: ", h("code", { text: "npm install -g @anthropic-ai/claude-code" }), " (yoki claude.ai/download)."]
+                : c.logged_in ? "Ssenariylar sizning o'z Claude akkauntingiz orqali yoziladi (API kalit kerak emas)."
+                : ["Terminalda ", h("code", { text: "claude" }), " yozing va o'z akkauntingiz bilan kiring. Keyin «Qayta tekshirish»ni bosing."]))),
+          h("div", { class: `status-row ${m.ready ? "good" : "bad"}` }, h("span", { class: "mark", text: m.ready ? "✓" : "!" }),
+            h("div", {}, h("b", { text: m.ready ? "O'zbekcha nutqni tanish modeli tayyor" : "Nutqni tanish modeli yuklanmagan" }),
+              h("p", { class: "sf-help" }, m.ready ? `rubaiSTT, ${m.size_mb} MB.` : ["O'rnatish skriptini qayta ishga tushiring: ", h("code", { text: "./install.sh" }), " (Windows: install.ps1)."]))));
+      };
+      fill(state.claude, state.model);
+      const re = h("button", { class: "btn", type: "button" }, icon("refresh"), "Qayta tekshirish");
+      re.addEventListener("click", async () => { re.disabled = true; try { fill(await api("/api/setup/check/claude", { method: "POST", body: "{}" }), await api("/api/setup/check/model", { method: "POST", body: "{}" })); } catch (e) { /* kept */ } re.disabled = false; });
+      const n = nav(async () => { await next(); });
+      const form = h("form", { class: "setup-form" }, h("h2", { text: "5. Claude va nutq modeli" }), h("p", { class: "hint", text: "Bot har bir foydalanuvchining o'z Claude akkauntidan foydalanadi — shu kompyuterdagi Claude Code orqali." }),
+        box, h("div", { class: "controls" }, re), n.err, n.row);
+      form.addEventListener("submit", n.run);
+      return form;
+    }
+    const v = state.values;
+    const rows = [["Sayt paroli", v.DASHBOARD_PASSWORD.set], ["Telegram bot", v.TELEGRAM_BOT_TOKEN.set && v.TELEGRAM_ALLOWED_USER_IDS.set], ["Buffer", v.BUFFER_API_KEY.set],
+      ["Claude", state.claude.installed && state.claude.logged_in], ["Nutq modeli", state.model.ready]];
+    const start = h("button", { class: "btn primary", type: "button" }, firstRun ? "Boshlash" : "Saytga qaytish");
+    start.addEventListener("click", () => { location.href = "/#/"; });
+    return h("div", { class: "setup-form" }, h("h2", { text: firstRun ? "6. Tayyor!" : "Holat" }),
+      h("p", { class: "hint", text: "Sinov rejimi yoqiq: Buffer qoralamalari haqiqatda yaratilmaydi, faqat yozib qo'yiladi. Bot hech qachon o'zi joylamaydi — qoralama tayyor bo'lgach, tasdiqlab rejalashtirish sizda. O'zgarishlar saqlangach bot o'zi qayta ishga tushadi." }),
+      h("ul", { class: "checks" }, rows.map(([l, ok]) => h("li", { class: ok ? "ok" : "bad" }, h("span", { class: "mark", text: ok ? "✓" : "!" }), h("div", {}, h("b", { text: l }), h("span", { text: ok ? " — tayyor" : " — hali sozlanmagan (keyinroq «Sozlamalar»da)" }))))),
+      h("div", { class: "setup-nav" }, h("span"), start));
+  }
+  const page = h("div", { class: "setup-page" }, h("div", { class: "setup-head" }, brand(), themeButton()),
+    h("h1", { class: "setup-title", text: firstRun ? "Sozlash" : "Sozlamalar" }),
+    h("p", { class: "setup-sub", text: firstRun ? "Bir necha qadam — va bot sizning kompyuteringizda ishlay boshlaydi. Barcha kalitlar faqat shu kompyuterda saqlanadi." : "Istalgan qiymatni o'zgartiring. Saqlangan kalitlar yashirin ko'rinadi." }),
+    stepper, h("div", { class: "card setup-card" }, body));
+  if (firstRun) $app.replaceChildren(page);
+  else shell("settings", "Sozlamalar", "Kalitlar va ulanishlar", [], page);
+  await draw();
+}
+
 // ---------------------------------------------------------------- login
 function renderLogin(message) {
   const input = h("input", { type: "password", id: "pw", autocomplete: "current-password", placeholder: "Parol", "aria-label": "Parol", required: true });
@@ -803,7 +987,12 @@ async function route() {
   const hash = location.hash || "#/";
   try {
     const sess = await api("/api/session");
-    if (!sess.authenticated) { renderLogin(sess.configured ? "" : "Parol .env faylida o'rnatilmagan (DASHBOARD_PASSWORD)."); return; }
+    if (location.pathname === "/setup") {
+      if (!sess.configured || sess.authenticated) { await renderSetup(!sess.configured); return; }
+      renderLogin(); return;
+    }
+    if (!sess.configured) { location.href = "/setup"; return; }
+    if (!sess.authenticated) { renderLogin(); return; }
     $app.classList.add("loading");
     if (hash.startsWith("#/video/")) await renderVideo(hash.slice(8));
     else if (hash.startsWith("#/reel/")) await renderReel(hash.slice(7));
@@ -812,6 +1001,7 @@ async function route() {
     else if (hash === "#/pipeline") await renderPipeline();
     else if (hash === "#/skills") await renderSkills();
     else if (hash === "#/repo") await renderRepo();
+    else if (hash === "#/settings") await renderSetup(false);
     else await renderOverview();
   } catch (e) {
     if (e.message !== "login") $app.replaceChildren(h("div", { class: "login" }, h("div", { class: "card" }, brand(), h("h1", { text: "Ulanishda muammo" }), h("p", { text: "Server javob bermadi. Bir ozdan keyin sahifani yangilang." }))));

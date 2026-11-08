@@ -71,8 +71,12 @@ def check_token(secret: bytes, password: str, token: str | None, now: float | No
     return hmac.compare_digest(good, sig)
 
 
+LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost"}
+SETUP_OPEN = ("/setup", "/static/", "/api/setup", "/api/session", "/favicon")
+
+
 def create_app(settings: Settings, db: Database | None = None, collector: Collector | None = None,
-               clock=None, claude_dir: Path | None = None, repo_dir: Path | None = None) -> FastAPI:
+               clock=None, claude_dir: Path | None = None, repo_dir: Path | None = None, checks=None) -> FastAPI:
     db = db or Database(settings.db_path)
     db.migrate()
     kv, store = KV(db), Store(db)
@@ -86,12 +90,36 @@ def create_app(settings: Settings, db: Database | None = None, collector: Collec
     def today() -> date:
         return clock().astimezone(TASHKENT).date()
 
+    env_path = settings.root / ".env"
+    from .setup import SetupChecks
+    checks = checks or SetupChecks(settings)
+
+    def password() -> str:
+        """The dashboard password, read fresh from .env (the Setup page may have just set it)."""
+        from .. import env_store
+        return env_store.read(env_path).get("DASHBOARD_PASSWORD") or settings.dashboard_password
+
+    def is_local(request: Request) -> bool:
+        """This computer itself, not a request relayed by a proxy or tunnel (those come from 127.0.0.1 too)."""
+        relayed = any(h in request.headers for h in ("x-forwarded-for", "forwarded", "cf-connecting-ip", "x-real-ip"))
+        return bool(request.client) and request.client.host in LOCAL_HOSTS and not relayed
+
     def authed(request: Request) -> None:
-        if not check_token(secret, settings.dashboard_password, request.cookies.get(COOKIE)):
+        if not password():
+            raise HTTPException(status_code=401, detail="setup")
+        if not check_token(secret, password(), request.cookies.get(COOKIE)):
             raise HTTPException(status_code=401, detail="login")
 
     @app.middleware("http")
     async def headers(request: Request, call_next):
+        path = request.url.path
+        if not password() and not path.startswith(SETUP_OPEN):     # first start: everything leads to the Setup page
+            if path.startswith("/api/"):
+                return JSONResponse({"ok": False, "reason": "setup"}, status_code=401)
+            from fastapi.responses import RedirectResponse
+            return RedirectResponse("/setup", status_code=307)
+        if not password() and path.startswith(("/setup", "/api/setup")) and not is_local(request):
+            return JSONResponse({"ok": False, "reason": "local_only"}, status_code=403)
         response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
@@ -108,8 +136,10 @@ def create_app(settings: Settings, db: Database | None = None, collector: Collec
     # --- session ------------------------------------------------------------------------------------------
     @app.get("/api/session")
     def session(request: Request) -> dict:
-        return {"authenticated": check_token(secret, settings.dashboard_password, request.cookies.get(COOKIE)),
-                "configured": bool(settings.dashboard_password)}
+        return {"authenticated": bool(password()) and check_token(secret, password(), request.cookies.get(COOKIE)),
+                "configured": bool(password())}
+
+    password_value = password                                      # the login handler has a local named `password`
 
     @app.post("/api/login")
     def login(request: Request, response: Response, body: dict = Body(...)) -> dict:
@@ -118,13 +148,12 @@ def create_app(settings: Settings, db: Database | None = None, collector: Collec
         if len(recent) >= 8:
             raise HTTPException(status_code=429, detail="too_many")
         password = str(body.get("password", ""))
-        if not settings.dashboard_password or not hmac.compare_digest(password.encode(),
-                                                                      settings.dashboard_password.encode()):
+        if not password_value() or not hmac.compare_digest(password.encode(), password_value().encode()):
             fails[ip] = recent + [time.time()]
             time.sleep(min(2.0, 0.25 * len(fails[ip])))
             raise HTTPException(status_code=401, detail="wrong_password")
         fails.pop(ip, None)
-        response.set_cookie(COOKIE, make_token(secret, settings.dashboard_password), max_age=SESSION_DAYS * 86400,
+        response.set_cookie(COOKIE, make_token(secret, password_value()), max_age=SESSION_DAYS * 86400,
                             httponly=True, samesite="strict", secure=settings.web.public_url.startswith("https"))
         return {"ok": True}
 
@@ -336,6 +365,73 @@ def create_app(settings: Settings, db: Database | None = None, collector: Collec
         return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})
 
     # --- frontend -----------------------------------------------------------------------------------------
+    # --- Setup ("Sozlash") and Settings ("Sozlamalar") ---------------------------------------------------------
+    from .. import env_store
+
+    def setup_guard(request: Request) -> None:
+        """Before a password exists: only from this computer (the middleware checks). After: the password."""
+        if password():
+            authed(request)
+
+    def save(updates: dict[str, str]) -> None:
+        env_store.write(env_path, updates, settings.root / ".env.example")
+
+    @app.get("/api/setup/state")
+    def setup_state(request: Request) -> dict:
+        setup_guard(request)
+        values = env_store.read(env_path)
+        if not values.get("DASHBOARD_PASSWORD") and settings.dashboard_password:
+            values["DASHBOARD_PASSWORD"] = settings.dashboard_password
+        return {"configured": bool(password()), "values": env_store.public_view(values),
+                "dry_run": settings.dry_run, "model": checks.model(), "claude": checks.claude()}
+
+    @app.post("/api/setup/password")
+    def setup_password(request: Request, response: Response, body: dict = Body(...)) -> dict:
+        setup_guard(request)
+        new = env_store.clean_value(str(body.get("password", "")))
+        if len(new) < 8:
+            raise HTTPException(status_code=400, detail="too_short")
+        save({"DASHBOARD_PASSWORD": new})
+        response.set_cookie(COOKIE, make_token(secret, new), max_age=SESSION_DAYS * 86400, httponly=True,
+                            samesite="strict", secure=settings.web.public_url.startswith("https"))
+        return {"ok": True}
+
+    @app.post("/api/setup/save")
+    def setup_save(request: Request, body: dict = Body(...)) -> dict:
+        setup_guard(request)
+        if not password():
+            raise HTTPException(status_code=400, detail="password_first")
+        updates = {}
+        for key, value in (body.get("values") or {}).items():
+            if key not in env_store.KEYS or key == "DASHBOARD_PASSWORD" or value is None:
+                continue
+            value = env_store.clean_value(str(value))
+            problem = checks.validate(key, value)
+            if problem:
+                raise HTTPException(status_code=400, detail=problem)
+            updates[key] = value
+        if updates:
+            save(updates)
+        return {"ok": True, "saved": sorted(updates)}
+
+    @app.post("/api/setup/check/{what}")
+    def setup_check(request: Request, what: str, body: dict = Body(default={})) -> dict:
+        setup_guard(request)
+        values = env_store.read(env_path)
+        if what == "telegram":
+            return checks.telegram(env_store.clean_value(str(body.get("value") or values.get("TELEGRAM_BOT_TOKEN", ""))))
+        if what == "buffer":
+            return checks.buffer(env_store.clean_value(str(body.get("value") or values.get("BUFFER_API_KEY", ""))))
+        if what == "claude":
+            return checks.claude()
+        if what == "model":
+            return checks.model()
+        raise HTTPException(status_code=404, detail="not_found")
+
+    @app.get("/setup", response_class=HTMLResponse)
+    def setup_page() -> HTMLResponse:
+        return HTMLResponse((STATIC / "index.html").read_text(encoding="utf-8"))
+
     @app.get("/", response_class=HTMLResponse)
     def index() -> HTMLResponse:
         return HTMLResponse((STATIC / "index.html").read_text(encoding="utf-8"))
