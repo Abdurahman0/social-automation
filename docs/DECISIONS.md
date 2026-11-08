@@ -3,20 +3,9 @@
 Decisions taken for the owner (laws in CLAUDE.md; tasks in docs/TASK_01_BUILD.md and docs/TASK_02_OWNER_VOICE.md).
 Each can be changed; the config line or file is named.
 
-## Product flow
-- **One pipeline per video:** idea → Approval 1 (full transcript + "what this video is about") → the owner records the
-  voice → render → quality gate → Approval 2 (video + both covers + title/caption/hashtags) → both platforms.
-- **Approval 1 Regenerate = a new idea** (the old topic is excluded); **Edit = the same idea rewritten** from the
-  owner's note. **Approval 2 Regenerate = new images, same voice**; **Approval 2 Edit = new title/caption/hashtags/
-  visuals, same voice** (changing the words needs a new recording, which the owner can send any time before approving).
-- **Reject asks for an optional reason**, stored as a lesson that feeds the next prompts.
-- `final_check = true` by default; with `false` the script approval plus a passed quality gate schedules the post.
-- **One idea in the pipeline at a time:** a new idea is proposed automatically when nothing is active and the next
-  free slot is within `schedule.propose_lead_hours` (30 h). `/new [topic]` proposes at once.
-- **Slot:** each video holds the next free slot (19:00 Tashkent daily). If it is not ready at that time it quietly
-  moves to the next free slot. "Post now" bypasses the slot.
-
 ## Owner's voice (law 14, Task 02)
+- **Claude:** Claude Code CLI, account 1 (`~/.claude`), `--safe-mode --effort medium`, empty sandbox, web search only
+  for research; usage ledger + one pause on a usage limit with the reopen time in Tashkent time; no API key (law 8).
 - **No TTS in real videos.** Kokoro is only a dev dependency that makes `tests/fixtures/sample_voice_*.wav`.
 - **Cleanup chain:** silence trim at both ends → highpass 80 Hz / lowpass 12 kHz → `afftdn` light denoise →
   two-pass `loudnorm` to −14 LUFS, −1.5 dBTP. No pitch or other effects.
@@ -30,39 +19,6 @@ Each can be changed; the config line or file is named.
 - **Routing:** exactly one video waiting → assigned automatically; otherwise buttons (newest first) plus
   "make a new video from this voice". The newest voice wins and supersedes older renders/approvals.
 - **Reminder:** one reminder ~3 h before the slot, ever, per video; then quiet slot moves.
-
-## Content
-- Claude Code CLI, account 1 (`~/.claude`), `--safe-mode --effort medium`, empty sandbox, only WebSearch allowed for the
-  idea step (facts are checked), no API key (law 8). Usage ledger + one pause on a usage limit with the reopen time in
-  Tashkent time (copied from ytauto, single account).
-- Niche/style/audience/length are config values; the prompts are built from them (`socialauto/content.py`).
-- Scripts are written to be read aloud (no symbols, short sentences) and are self-checked (word count, length,
-  hashtags, readability) with one corrective redraft; failures become lessons.
-
-## Visuals and render
-- Free Pollinations images (no key, ~1 image / 45 s per IP, badge cropped), Ken Burns moves + crossfades (ytauto
-  pipeline), captions burned in with the spoken word highlighted, synthesized ambient music bed (or files in
-  `assets/music/`), voice ducking, −14 LUFS. Video length = voice length + 0.9 s.
-- Covers: YouTube 1280×720 (blurred background + framed vertical scene + headline), Instagram 1080×1920 with the
-  headline inside the centre square (the feed's 1:1 crop).
-- **Quality gate** (all must pass): format, duration, loudness, true peak, voice not clipped/too quiet, caption sync
-  (cross-correlation of the clean voice vs the video's audio, ±80 ms), captions on speech, no black frames, cover
-  sizes/bytes, headline size, headline contrast ≥ 4.5:1 on the real background, Instagram safe zone. A failed gate
-  re-renders with new images (max 3 tries) and records lessons.
-
-## Posting
-- Each platform is its own durable job with exponential back-off; one failing never blocks the other.
-- **YouTube:** private + `publishAt` for future slots, public for "Post now"; hidden marker tag searched before any
-  upload (no duplicates); custom thumbnail after processing (a refusal, e.g. unverified channel, is logged, the post
-  continues); a later check confirms the video is public, then the link is sent.
-- **Instagram:** official Graph API (Facebook Login) v27.0, Reels container → poll `status_code` → `media_publish` →
-  permalink. The public video URL comes from a free Cloudflare quick tunnel serving only that post's two files under
-  random paths, torn down right after (tested live: 200 while open, 530 after). Duplicate guard: stored container/
-  media id + exact-caption check of recent posts. Publishing limit read from `content_publishing_limit` (50/24 h).
-- Tokens: long-lived user token auto-refreshed when < 10 days remain; calls use the non-expiring Page token.
-- **Law 4:** posts carry the approval's mode; a dry-run approval meeting live clients is cancelled and re-asked.
-- **Law 5:** Telegram gets only approvals, the voice request/reminder/check, posted links and must-act alerts (auth
-  expired, limits with the reopen time in Tashkent time — at most once a day per problem). Everything else is logged.
 
 ## Analytics + dashboard
 - Totals every 30 min (≈3 YouTube quota units), reports every 6 h (YouTube Analytics day + per-video + retention;
@@ -85,10 +41,9 @@ Each can be changed; the config line or file is named.
   step was lost is resumed.
 - Secrets only in `.env` and `secrets/` (chmod 600, gitignored); logs redact Telegram/Google/Meta tokens.
 
-## Task 04 — the owner's reel flow (default pipeline, `flow = "owner_reel"`)
+## Task 04 — the owner's reel flow (the only pipeline since Task 05)
 - **Kept:** Telegram approvals with versioned buttons, the owner's voice intake, the analytics site, dry-run, lessons.
-  The earlier English "facts" flow (AI images, FFmpeg montage, direct posting) stays selectable with `flow = "facts"`;
-  the test suite keeps covering it.
+  (The earlier English "facts" flow was removed in Task 05: it could not work without posting.)
 - **Research:** Buffer statistics (personal API key; averages of views/shares/comments/averageTimeWatched) + Claude with
   WebSearch/WebFetch. Topics are kept only when in scope (water/wastewater word list), sourced (every fact has an http
   source) and not similar to the last 30 posts or earlier research files (token overlap ≥ 0.5 = duplicate).
@@ -120,13 +75,13 @@ Each can be changed; the config line or file is named.
   version) and is recorded as a lesson.
 - **Fixes:** the owner's fix note (text, or a voice note transcribed with rubaiSTT) → Claude turns it into a plan (new
   B-roll words / infographic / title / subtitle spelling per part) → only those parts get new footage → `_v(N+1)`.
-- **Cover:** never made by the bot in this flow; after approval the bot asks for it in Telegram.
+- **Cover:** never made by the bot (law 16); after approval the bot asks for it in Telegram.
 - **Publishing:** `reels/<date>-<topic>/` (video, cover, research, script, sources) committed with `git commit -- <paths>`
   (never sweeps other changes), Git LFS for files > 50 MB (`bin/git-lfs`), pushed to `main` only when a remote exists
   (no force). Buffer drafts (`createPost`, `saveToDraft: true`, `mode: addToQueue`, no `dueAt`) for Instagram (reel),
   YouTube (title, category 27) and LinkedIn; captions in the owner's style (style file learned from previous Buffer
   posts). Buffer fetches the video from a temporary Cloudflare quick-tunnel URL. While `dry_run` is on, drafts go to
-  `data/dryrun_posts.json` only. Direct YouTube/Instagram posting stays as a fallback (`publish_direct = false`).
+  `data/dryrun_posts.json` only.
 - **Live + story:** every 15 min the bot checks Buffer for the Instagram draft becoming `sent` (with `externalLink`).
   Then a Buffer story draft (the cover image, the link in the reminder sticker field — Buffer has no link-sticker field
   and Instagram's API cannot publish link stickers) and a Telegram message with the image, link and one-line
@@ -137,3 +92,25 @@ Each can be changed; the config line or file is named.
 - **Demo voice:** Kokoro has no Uzbek voice; the demo's stand-in narration is made with the espeak-ng library's Uzbek
   voice (`scripts/make_test_voice_uz.py`, saved as `tests/fixtures/sample_voice_*.wav`). Real reels use only the owner's
   recordings.
+
+## Task 05 — the bot never posts, the bot never makes covers (owner laws 15 and 16)
+- **Removed, not disabled:** the direct YouTube/Instagram posting path (`publishing/publisher.py`, uploads, the Instagram
+  container/publish calls, `publish_direct`, the "Hozir joylash"/"vaqtida" buttons, `post_now`, slot booking, the
+  posts tables), the bot-made thumbnails (`video/thumbnails.py`), the AI-image renderer of the facts flow
+  (`video/render.py`, `video/images.py`, `video/captions.py`, `content.py`) and the facts flow itself (it existed only
+  to post). `owner_reel` is the only flow; `workflow.py` is that flow.
+- **Read-only platform clients** (`socialauto/platforms/`): YouTube with `youtube.readonly` + `yt-analytics.readonly`
+  only; Instagram GET-only with `instagram_basic`, `instagram_manage_insights`, `pages_show_list`,
+  `pages_read_engagement`. They feed the dashboard; nothing else.
+- **Buffer:** `draft_input()` is the only createPost input; `saveToDraft: true` is set last and cannot be overridden
+  (not even by metadata), no `dueAt`, no share/schedule modes, no delete. `editPost` is refused unless the post is still
+  a draft. Live detection only reads post status.
+- **Cover:** the owner's file is copied byte for byte (JPEG/PNG); any other image format is converted to PNG (pixels
+  unchanged) and the owner is told. No fallback: without a cover the reel waits at "Muqova kutilmoqda". The story draft
+  uses the owner's cover. Remotion/ffmpeg never add a cover frame.
+- **Database:** an idempotent migration drops the posting tables and the bot-cover / post-now columns from old
+  databases; fresh databases never have them.
+- **Guard tests** (`tests/test_guards.py`): the code (Python, scripts, Remotion, website) is scanned for upload /
+  publish / schedule endpoints and cover generators; every Buffer create is checked to be a draft.
+- **Wording:** Telegram, the website and the docs say "Buffer'da qoralama tayyor — tasdiqlab rejalashtirish sizda";
+  dry-run now only means "the Buffer drafts are only recorded locally".

@@ -1,7 +1,8 @@
 # Social Automation: project laws
 
-A local service with ONE Telegram bot that makes short videos, gets the owner's approval, and posts each approved
-video to BOTH YouTube and Instagram. A website shows live statistics and analytics for both channels.
+A local service with ONE Telegram bot that makes short reels with the owner's voice, gets the owner's approval at every
+owner step, and prepares each approved reel as Buffer DRAFTS (Instagram, YouTube, LinkedIn) that the owner approves and
+schedules himself. A website shows live statistics and analytics and the pipeline.
 
 ## Owner laws (never break)
 1. **Completion law:** finish every item fully. No stubs, TODOs, placeholders, fake data in the UI, or skipped
@@ -9,10 +10,12 @@ video to BOTH YouTube and Instagram. A website shows live statistics and analyti
    an account the owner still has to connect). It goes into `docs/OWNER_TODO.md` and is never faked.
 2. **Owner time is scarce.** Decide sensible defaults yourself, finish end to end, ask only owner-only things,
    batched, in `docs/OWNER_TODO.md`.
-3. **Approval first:** nothing is ever posted without the owner pressing Approve in Telegram.
-4. **Safe by default:** `dry_run = true` until the owner connects real accounts and switches it off. Dry-run
-   approvals never authorize a real post.
-5. **Telegram is quiet:** the owner gets only approval requests, posted links, and alerts they must act on
+3. **Approval first:** nothing moves to the next owner step without the owner pressing Approve in Telegram.
+4. **Safe by default:** `dry_run = true` until the owner connects Buffer and switches it off. In dry-run even the
+   Buffer drafts are only recorded locally (`data/dryrun_posts.json`), never created. (Posting is never possible at
+   all: law 15.)
+5. **Telegram is quiet:** the owner gets only his own steps (approvals, voice, cover, "Buffer'da qoralama tayyor",
+   story), and alerts they must act on
    (auth expired, limit reached with the reopen time in Tashkent time). Errors go to logs.
 6. **UI law (website + Telegram):** never show raw backend JSON, error codes, UUIDs or internal ids. Show names,
    titles, thumbnails, numbers. Beautiful, creative design. No scroll/layout bugs. Good on phone, tablet and
@@ -31,6 +34,13 @@ video to BOTH YouTube and Instagram. A website shows live statistics and analyti
 12. **Git:** commit in small steps with clear messages. No remote exists yet; when the owner gives a GitHub
     repo, push to main (never force-push).
 13. Owner talks in Uzbek or English; Telegram texts to the owner are in Uzbek unless config says otherwise.
-    Video content is in English (configurable).
+    Video content is in Uzbek by default (configurable, `[reel] language`; owner, Task 04).
 14. **Owner's voice:** the narration is always the owner's own recording uploaded to the Telegram bot. Never
     TTS for real videos. Details: `docs/TASK_02_OWNER_VOICE.md`.
+15. **The bot NEVER publishes or schedules anything** (owner, 2026-11-08), on any platform, in any mode. It only
+    creates Buffer drafts (Instagram, YouTube, LinkedIn) and a story draft; the owner approves and schedules in Buffer
+    and publishes the story himself. No upload/publish/schedule code may exist (guard test `tests/test_guards.py`);
+    platform clients are read-only (statistics); every Buffer create is `saveToDraft: true`.
+16. **The bot NEVER makes a cover / thumbnail** (owner, 2026-11-08). After the owner approves the video, the bot asks
+    for the owner's cover in Telegram and waits; the cover is used as is (only a format conversion if Buffer needs
+    it, and the owner is told). No generated, fallback or burned-in cover of any kind.
